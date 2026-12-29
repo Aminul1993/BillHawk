@@ -1,0 +1,175 @@
+/* Source of the CSS inside index.html. After any change here, or to a class name in index.html, run: node css/build.mjs */
+@tailwind base;
+
+:root { color-scheme: light; accent-color: theme('colors.ink'); --ring: theme('colors.ink'); }
+[hidden] { display: none !important; }
+body { @apply min-h-screen bg-desk font-sans text-ink antialiased; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+::selection { background: theme('colors.wait'); color: theme('colors.ink'); }
+.wrap { width: min(100% - 2rem, 78rem); margin-inline: auto; }
+
+/* Which of the two screens is showing */
+[data-view="start"] .on-bill, [data-view="bill"] .on-start { display: none; }
+
+/* ---------- Buttons and fields ---------- */
+.btn { @apply inline-flex items-center justify-center gap-2 rounded border border-rule bg-white px-3 py-1.5 font-semibold text-ink; }
+.btn:hover { border-color: theme('colors.ink'); }
+.btn:active, .btn-main:active, .icon-btn:active { transform: translateY(1px); }
+.btn-main { @apply inline-flex items-center justify-center rounded bg-ink px-7 py-4 text-lg font-bold text-white; }
+.btn-main:hover { background: #33383c; }
+.link { @apply font-semibold underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.link:hover { text-decoration-thickness: 3px; }
+.icon-btn { @apply grid h-8 w-8 shrink-0 place-items-center rounded text-soft; }
+.icon-btn:hover { @apply bg-desk text-ink; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.cell { @apply w-full border-0 border-b border-rule bg-transparent px-1.5 py-1.5; border-radius: 2px 2px 0 0; }
+.cell:hover { background: #f5f6f6; }
+.cell:focus { @apply border-ink; outline: 2px solid var(--ring); outline-offset: 0; background: #fff; }
+.cell-num { @apply text-right font-mono; }
+.cell-box { @apply w-full rounded border border-rule bg-white px-2.5 py-2; }
+.hint { @apply text-sm text-soft; }
+
+/* ---------- Top band: it is the answer, so its colour is the verdict ---------- */
+.band { background: theme('colors.wait'); transition: background-color .25s ease-out; }
+[data-view="bill"] .band[data-tone="good"] { background: theme('colors.good'); color: #fff; --ring: #fff; }
+[data-view="bill"] .band[data-tone="bad"] { background: theme('colors.bad'); color: #fff; --ring: #fff; }
+.bar { @apply flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-4; }
+.brand { @apply text-xl font-extrabold; letter-spacing: -.01em; }
+.bar nav { @apply flex flex-wrap gap-x-5; }
+
+[data-view="start"] .band { min-height: 100vh; }
+.start { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; padding-block: clamp(1.5rem, 7vh, 5rem) 3rem; }
+.start h1 { @apply font-extrabold; font-size: 2.75rem; line-height: 1.02; letter-spacing: -.03em; text-wrap: balance; }
+.start-copy { max-width: 32rem; }
+.start-copy > p { @apply text-lg; }
+.start .paper { justify-self: center; }
+
+.verdict { padding-block: .75rem 2rem; }
+.verdict:focus { outline: none; }
+.verdict h1 { @apply font-extrabold; font-size: 2.25rem; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+.verdict-detail { @apply mt-2 text-lg; max-width: 62ch; }
+.problems { @apply mt-5 grid gap-px; max-width: 62rem; }
+.problems button { @apply flex w-full flex-wrap items-baseline gap-x-3 rounded px-3 py-2.5 text-left; background: rgb(0 0 0 / .2); }
+.problems button:hover { background: rgb(0 0 0 / .34); }
+.problems b { overflow-wrap: anywhere; }
+.problems span { text-decoration: underline; text-underline-offset: 3px; }
+.problems p { @apply px-3 pt-2; }
+
+.track { @apply mt-4 h-3 overflow-hidden rounded-sm; max-width: 40rem; background: rgb(0 0 0 / .16); }
+#progBar { @apply h-full bg-ink; width: 0; }
+
+.settings { @apply mb-4 grid gap-6 rounded bg-white p-5 text-ink; --ring: theme('colors.ink'); }
+.settings label { @apply mb-1 block font-semibold; }
+
+/* ---------- Bill beside the ledger ---------- */
+.desk { @apply grid items-start gap-6 py-6; grid-template-columns: minmax(0, 1fr); }
+.preview { @apply overflow-hidden rounded; background: #cfd3d6; }
+.preview:has(#previewContent:empty) { display: none; }
+.pane-head { @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2; }
+.pane-head h2 { @apply min-w-0 text-lg font-bold; overflow-wrap: anywhere; }
+.preview .pane-head { background: #fff; }
+.zoom { @apply flex items-center gap-1; }
+#zoomReset { min-width: 44px; justify-content: center; }
+#previewScroll { max-height: 42vh; overflow: auto; padding: 1rem; }
+#previewContent { margin-inline: auto; }
+/* The part to read: a highlighter mark, dragged or moved with the arrow keys */
+.page { @apply relative mb-4; } .page > img, .page > canvas { @apply block w-full bg-white; }
+.selecting .page { cursor: crosshair; touch-action: none; }
+#areaBox { position: absolute; border: 2px solid theme('colors.ink'); background: theme('colors.wait'); mix-blend-mode: multiply; opacity: .75; }
+#areaBox:focus-visible { outline-width: 2px; outline-offset: 0; }
+.select-bar { @apply border-t border-line bg-white px-4 py-2; }
+.preview:not(:has(.page)) .select-bar { display: none; }
+#selectTools { @apply flex flex-wrap items-center gap-x-4 gap-y-2; }
+
+.ledger { @apply rounded bg-white pb-5; }
+.source { @apply flex flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-3 text-sm text-soft; }
+.source .link { @apply text-ink; }
+#itemsTable { @apply w-full; }
+#itemsTable thead th { @apply border-b border-line px-2 py-2 text-left text-sm font-semibold text-soft; }
+#itemsTable thead th.num { padding-right: .9rem; text-align: right; }
+#itemsTable td, #itemsTable tfoot th { @apply px-2 py-1 align-top; }
+#itemsTable .tick { width: 3rem; padding-left: 1rem; }
+#itemsTable .qty { width: 5rem; } #itemsTable .unit { width: 7.5rem; } #itemsTable .amount { width: 9.5rem; }
+#itemsTable .del { width: 3rem; } .del .icon-btn { height: 2.3125rem; }
+.add td { padding-bottom: .75rem !important; }
+.badge { @apply mt-1.5 inline-grid h-6 w-6 shrink-0 place-items-center rounded-full; }
+.badge-ok { @apply text-good; } .badge-fail { @apply bg-bad text-white; }
+.badge-warn { @apply bg-wait text-ink; } .badge-na, .badge-info { @apply text-soft; }
+tfoot tr:first-child > * { border-top: 2px solid theme('colors.ink'); padding-top: .75rem; }
+tfoot th { @apply text-right font-normal; }
+tfoot label { @apply inline-block py-1.5; }
+tfoot .total label, tfoot .total input { @apply text-xl font-extrabold; }
+.note { @apply text-right text-sm font-bold text-bad; }
+
+/* A pencil ring round the wrong figure, on the ledger and on the sample bill */
+.amount { position: relative; }
+.amount:has([aria-invalid="true"])::after, .circled::after {
+  content: ''; position: absolute; inset: -3px -2px auto; height: 2.9rem; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 46' preserveAspectRatio='none' fill='none' stroke='%23be1e16' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M96 4C58 1 8 6 5 23c-2 15 38 20 74 19 32-1 57-7 56-21C134 8 102 3 62 6'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.circled { position: relative; }
+.circled::after { inset: -.45em -.8em; height: auto; }
+
+.paper {
+  @apply relative bg-white text-ink; width: 22rem; max-width: 100%; padding: 1.5rem 1.25rem 2rem; margin: 0 auto; zoom: var(--zoom, 1);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), 95% 100%, 90% calc(100% - 8px), 85% 100%, 80% calc(100% - 8px), 75% 100%, 70% calc(100% - 8px), 65% 100%, 60% calc(100% - 8px), 55% 100%, 50% calc(100% - 8px), 45% 100%, 40% calc(100% - 8px), 35% 100%, 30% calc(100% - 8px), 25% 100%, 20% calc(100% - 8px), 15% 100%, 10% calc(100% - 8px), 5% 100%, 0 calc(100% - 8px));
+}
+.paper pre { @apply font-mono; font-size: min(12px, 3vw); line-height: 1.7; white-space: pre; }
+.preview .paper pre { font-size: min(12px, 2.6vw); }
+.paper .fix { @apply font-bold text-bad; }
+
+/* ---------- Fold-out details ---------- */
+.fold { @apply mx-4 mt-4 border-t border-line pt-3; }
+.fold summary { @apply cursor-pointer font-semibold; }
+.check { @apply flex gap-2 py-2; }
+.check .badge { margin-top: 0; }
+#rawTextPre { @apply mt-2 overflow-auto whitespace-pre-wrap bg-desk p-3 font-mono text-sm; max-height: 18rem; }
+
+/* ---------- Messages ---------- */
+#toasts { @apply pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-center gap-2; }
+.toast { @apply pointer-events-auto flex items-center gap-3 rounded bg-ink px-4 py-3 font-semibold text-white; max-width: 40rem; box-shadow: 0 6px 20px rgb(0 0 0 / .25); --ring: #fff; animation: rise .2s ease-out; }
+.toast-error { @apply bg-bad; }
+.toast .icon-btn { color: #fff; } .toast .icon-btn:hover { background: rgb(255 255 255 / .18); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.dragging::after { content: 'Drop the bill to check it'; @apply fixed inset-3 z-40 grid place-items-center rounded text-3xl font-extrabold; background: rgb(255 203 31 / .94); border: 4px dashed theme('colors.ink'); pointer-events: none; }
+
+@media (min-width: 640px) { .settings { grid-template-columns: 9rem 2fr 1fr; } }
+@media (min-width: 1024px) {
+  .start { grid-template-columns: 1.15fr 1fr; align-items: start; gap: 4rem; }
+  .start h1 { font-size: 5rem; }
+  .verdict h1 { font-size: 3rem; }
+  .desk { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
+  .desk:has(#previewContent:empty) { grid-template-columns: minmax(0, 52rem); }
+  .preview { position: sticky; top: 1rem; }
+  #previewScroll { max-height: calc(100vh - 8rem); }
+}
+
+/* Phones: each line is a small card, so the amount and its mark are visible without scrolling sideways. */
+@media (max-width: 639px) {
+  #itemsTable thead { @apply sr-only; }
+  #itemsTable, #itemsTable tbody, #itemsTable tfoot { display: block; }
+  #itemsTable tr[data-row] { display: grid; grid-template-columns: 2rem minmax(0, .5fr) minmax(0, 1fr) minmax(0, .75fr) 2.75rem; gap: .35rem .6rem; padding: .7rem 1rem .8rem; border-bottom: 1px solid theme('colors.line'); }
+  #itemsTable tr[data-row] td { width: auto; padding: 0; }
+  #itemsTable .tick, #itemsTable .item { grid-row: 1; } #itemsTable .item { grid-column: 2 / 5; }
+  #itemsTable .qty { grid-column: 2; } #itemsTable tr[data-row] .amount { grid-column: 4 / 6; } #itemsTable tr[data-row] .del { grid-area: 1 / 5; }
+  #itemsTable [data-label]::before { content: attr(data-label); @apply block text-sm text-soft; }
+  #itemsTable tr[data-row] .amount::after { top: 1.05rem; }
+  #itemsTable .add, #itemsTable .empty { display: block; padding: .5rem 1rem; }
+  #itemsTable tfoot tr { display: grid; grid-template-columns: 2rem minmax(0, 1fr) 8.5rem; padding: 0 1rem; }
+  #itemsTable tfoot tr > * { padding: .25rem 0; width: auto; } #itemsTable tfoot .tick, #itemsTable tfoot .amount { width: auto; padding-left: 0; } #itemsTable tfoot .del { display: none; }
+  #itemsTable tfoot th, tfoot .note { text-align: left; }
+  tfoot tr:first-child { border-top: 2px solid theme('colors.ink'); } tfoot tr:first-child > * { border-top: 0; }
+}
+
+/* Touch screens: 44px targets, and 16px fields so iOS does not zoom the page on focus. */
+@media (pointer: coarse) {
+  .btn, .cell, .cell-box, .icon-btn, .link, .fold summary { min-height: 44px; }
+  .link { display: inline-flex; align-items: center; }
+  .icon-btn { min-width: 44px; }
+}
+
+@media (prefers-reduced-motion: no-preference) { #progBar { transition: width .2s; } }
+@media (prefers-reduced-motion: reduce) { .toast { animation-name: fade; } .btn:active, .btn-main:active, .icon-btn:active { transform: none; } }
+@keyframes fade { from { opacity: 0; } }
+
+@tailwind utilities;

@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bill Hawk: does your bill add up?</title>
+  <meta name="description" content="Upload a bill or receipt, OCR it locally in your browser, and check that the arithmetic adds up. Weak scans can be sent to OCR.space, only if you agree." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%23ffcb1f'/><path d='M8 17l6 6L25 9' fill='none' stroke='%2316181a' stroke-width='5'/></svg>" />
+
+  <!-- ═══════════════ CDN DEPENDENCIES ═══════════════
+       Google Fonts: Atkinson Hyperlegible, whose digits are hard to mix up, loaded without blocking the first paint.
+       Tesseract.js (OCR) and PDF.js (PDF pages) are loaded by loadScript() when a file needs them.
+  ══════════════════════════════════════════════════ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400..800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+
+  <!-- Built from css/styles.css by `node css/build.mjs`. Do not edit here; rebuild after changing any class name. -->
+  <style id="app-css">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }
+/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Atkinson Hyperlegible Next,ui-sans-serif,system-ui,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:Atkinson Hyperlegible Mono,ui-monospace,Consolas,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}:root{color-scheme:light;accent-color:#16181a;--ring:#16181a}[hidden]{display:none!important}body{min-height:100vh;--tw-bg-opacity:1;background-color:rgb(236 238 239/var(--tw-bg-opacity,1));font-family:Atkinson Hyperlegible Next,ui-sans-serif,system-ui,sans-serif;--tw-text-opacity:1;color:rgb(22 24 26/var(--tw-text-opacity,1));-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-variant-numeric:tabular-nums}:focus-visible{outline:3px solid var(--ring);outline-offset:2px}::-moz-selection{background:#ffcb1f;color:#16181a}::selection{background:#ffcb1f;color:#16181a}.wrap{width:min(100% - 2rem,78rem);margin-inline:auto}[data-view=bill] .on-start,[data-view=start] .on-bill{display:none}.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:.25rem;border-width:1px;--tw-border-opacity:1;border-color:rgb(133 139 144/var(--tw-border-opacity,1));--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1));padding:.375rem .75rem;font-weight:600;--tw-text-opacity:1;color:rgb(22 24 26/var(--tw-text-opacity,1))}.btn:hover{border-color:#16181a}.btn-main:active,.btn:active,.icon-btn:active{transform:translateY(1px)}.btn-main{display:inline-flex;align-items:center;justify-content:center;border-radius:.25rem;--tw-bg-opacity:1;background-color:rgb(22 24 26/var(--tw-bg-opacity,1));padding:1rem 1.75rem;font-size:1.125rem;line-height:1.75rem;font-weight:700;--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.btn-main:hover{background:#33383c}.link{font-weight:600;text-decoration-line:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}.link:hover{text-decoration-thickness:3px}.icon-btn{display:grid;height:2rem;width:2rem;flex-shrink:0;place-items:center;border-radius:.25rem;--tw-text-opacity:1;color:rgb(86 93 99/var(--tw-text-opacity,1))}.icon-btn:hover{--tw-bg-opacity:1;background-color:rgb(236 238 239/var(--tw-bg-opacity,1));--tw-text-opacity:1;color:rgb(22 24 26/var(--tw-text-opacity,1))}button:disabled{opacity:.45;cursor:not-allowed}.cell{width:100%;border-width:0 0 1px;--tw-border-opacity:1;border-color:rgb(133 139 144/var(--tw-border-opacity,1));background-color:transparent;padding:.375rem;border-radius:2px 2px 0 0}.cell:hover{background:#f5f6f6}.cell:focus{--tw-border-opacity:1;border-color:rgb(22 24 26/var(--tw-border-opacity,1));outline:2px solid var(--ring);outline-offset:0;background:#fff}.cell-num{text-align:right;font-family:Atkinson Hyperlegible Mono,ui-monospace,Consolas,monospace}.cell-box{width:100%;border-radius:.25rem;border-width:1px;--tw-border-opacity:1;border-color:rgb(133 139 144/var(--tw-border-opacity,1));--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1));padding:.5rem .625rem}.hint{font-size:.875rem;line-height:1.25rem;--tw-text-opacity:1;color:rgb(86 93 99/var(--tw-text-opacity,1))}.band{background:#ffcb1f;transition:background-color .25s ease-out}[data-view=bill] .band[data-tone=good]{background:#0f6b3c;color:#fff;--ring:#fff}[data-view=bill] .band[data-tone=bad]{background:#be1e16;color:#fff;--ring:#fff}.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;-moz-column-gap:1.5rem;column-gap:1.5rem;row-gap:.25rem;padding-top:1rem;padding-bottom:1rem}.brand{font-size:1.25rem;line-height:1.75rem;font-weight:800;letter-spacing:-.01em}.bar nav{display:flex;flex-wrap:wrap;-moz-column-gap:1.25rem;column-gap:1.25rem}[data-view=start] .band{min-height:100vh}.start{display:grid;grid-template-columns:minmax(0,1fr);gap:3rem;padding-block:clamp(1.5rem,7vh,5rem) 3rem}.start h1{font-weight:800;font-size:2.75rem;line-height:1.02;letter-spacing:-.03em;text-wrap:balance}.start-copy{max-width:32rem}.start-copy>p{font-size:1.125rem;line-height:1.75rem}.start .paper{justify-self:center}.verdict{padding-block:.75rem 2rem}.verdict:focus{outline:none}.verdict h1{font-weight:800;font-size:2.25rem;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}.verdict-detail{margin-top:.5rem;font-size:1.125rem;line-height:1.75rem;max-width:62ch}.problems{margin-top:1.25rem;display:grid;gap:1px;max-width:62rem}.problems button{display:flex;width:100%;flex-wrap:wrap;align-items:baseline;-moz-column-gap:.75rem;column-gap:.75rem;border-radius:.25rem;padding:.625rem .75rem;text-align:left;background:rgba(0,0,0,.2)}.problems button:hover{background:rgba(0,0,0,.34)}.problems b{overflow-wrap:anywhere}.problems span{text-decoration:underline;text-underline-offset:3px}.problems p{padding-left:.75rem;padding-right:.75rem;padding-top:.5rem}.track{margin-top:1rem;height:.75rem;overflow:hidden;border-radius:.125rem;max-width:40rem;background:rgba(0,0,0,.16)}#progBar{height:100%;background-color:rgb(22 24 26/var(--tw-bg-opacity,1));width:0}#progBar,.settings{--tw-bg-opacity:1}.settings{margin-bottom:1rem;display:grid;gap:1.5rem;border-radius:.25rem;background-color:rgb(255 255 255/var(--tw-bg-opacity,1));padding:1.25rem;--tw-text-opacity:1;color:rgb(22 24 26/var(--tw-text-opacity,1));--ring:#16181a}.settings label{margin-bottom:.25rem;display:block;font-weight:600}.desk{display:grid;align-items:flex-start;gap:1.5rem;padding-top:1.5rem;padding-bottom:1.5rem;grid-template-columns:minmax(0,1fr)}.preview{overflow:hidden;border-radius:.25rem;background:#cfd3d6}.preview:has(#previewContent:empty){display:none}.pane-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;-moz-column-gap:1rem;column-gap:1rem;row-gap:.5rem;padding:.5rem 1rem}.pane-head h2{min-width:0;font-size:1.125rem;line-height:1.75rem;font-weight:700;overflow-wrap:anywhere}.preview .pane-head{background:#fff}.zoom{display:flex;align-items:center;gap:.25rem}#zoomReset{min-width:44px;justify-content:center}#previewScroll{max-height:42vh;overflow:auto;padding:1rem}#previewContent{margin-inline:auto}.page{position:relative;margin-bottom:1rem}.page>canvas,.page>img{display:block;width:100%;--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.selecting .page{cursor:crosshair;touch-action:none}#areaBox{position:absolute;border:2px solid #16181a;background:#ffcb1f;mix-blend-mode:multiply;opacity:.75}#areaBox:focus-visible{outline-width:2px;outline-offset:0}.select-bar{border-top-width:1px;--tw-border-opacity:1;border-color:rgb(217 220 222/var(--tw-border-opacity,1));--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1));padding:.5rem 1rem}.preview:not(:has(.page)) .select-bar{display:none}#selectTools{display:flex;flex-wrap:wrap;align-items:center;-moz-column-gap:1rem;column-gap:1rem;row-gap:.5rem}.ledger{border-radius:.25rem;--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1));padding-bottom:1.25rem}.source{display:flex;flex-wrap:wrap;align-items:center;-moz-column-gap:1rem;column-gap:1rem;row-gap:.25rem;padding-left:1rem;padding-right:1rem;padding-bottom:.75rem;font-size:.875rem;line-height:1.25rem;color:rgb(86 93 99/var(--tw-text-opacity,1))}.source,.source .link{--tw-text-opacity:1}.source .link{color:rgb(22 24 26/var(--tw-text-opacity,1))}#itemsTable{width:100%}#itemsTable thead th{border-bottom-width:1px;--tw-border-opacity:1;border-color:rgb(217 220 222/var(--tw-border-opacity,1));padding:.5rem;text-align:left;font-size:.875rem;line-height:1.25rem;font-weight:600;--tw-text-opacity:1;color:rgb(86 93 99/var(--tw-text-opacity,1))}#itemsTable thead th.num{padding-right:.9rem;text-align:right}#itemsTable td,#itemsTable tfoot th{padding:.25rem .5rem;vertical-align:top}#itemsTable .tick{width:3rem;padding-left:1rem}#itemsTable .qty{width:5rem}#itemsTable .unit{width:7.5rem}#itemsTable .amount{width:9.5rem}#itemsTable .del{width:3rem}.del .icon-btn{height:2.3125rem}.add td{padding-bottom:.75rem!important}.badge{margin-top:.375rem;display:inline-grid;height:1.5rem;width:1.5rem;flex-shrink:0;place-items:center;border-radius:9999px}.badge-ok{--tw-text-opacity:1;color:rgb(15 107 60/var(--tw-text-opacity,1))}.badge-fail{background-color:rgb(190 30 22/var(--tw-bg-opacity,1));color:rgb(255 255 255/var(--tw-text-opacity,1))}.badge-fail,.badge-warn{--tw-bg-opacity:1;--tw-text-opacity:1}.badge-warn{background-color:rgb(255 203 31/var(--tw-bg-opacity,1));color:rgb(22 24 26/var(--tw-text-opacity,1))}.badge-info,.badge-na{--tw-text-opacity:1;color:rgb(86 93 99/var(--tw-text-opacity,1))}tfoot tr:first-child>*{border-top:2px solid #16181a;padding-top:.75rem}tfoot th{text-align:right;font-weight:400}tfoot label{display:inline-block;padding-top:.375rem;padding-bottom:.375rem}tfoot .total input,tfoot .total label{font-size:1.25rem;line-height:1.75rem;font-weight:800}.note{text-align:right;font-size:.875rem;line-height:1.25rem;font-weight:700;--tw-text-opacity:1;color:rgb(190 30 22/var(--tw-text-opacity,1))}.amount{position:relative}.amount:has([aria-invalid=true]):after,.circled:after{content:"";position:absolute;inset:-3px -2px auto;height:2.9rem;pointer-events:none;background:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23be1e16' stroke-linecap='round' stroke-width='2.4' preserveAspectRatio='none' viewBox='0 0 140 46'%3E%3Cpath d='M96 4C58 1 8 6 5 23 3 38 43 43 79 42c32-1 57-7 56-21-1-13-33-18-73-15' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 /100% 100% no-repeat}.circled{position:relative}.circled:after{inset:-.45em -.8em;height:auto}.paper{position:relative;--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1));--tw-text-opacity:1;color:rgb(22 24 26/var(--tw-text-opacity,1));width:22rem;max-width:100%;padding:1.5rem 1.25rem 2rem;margin:0 auto;zoom:var(--zoom,1);clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),95% 100%,90% calc(100% - 8px),85% 100%,80% calc(100% - 8px),75% 100%,70% calc(100% - 8px),65% 100%,60% calc(100% - 8px),55% 100%,50% calc(100% - 8px),45% 100%,40% calc(100% - 8px),35% 100%,30% calc(100% - 8px),25% 100%,20% calc(100% - 8px),15% 100%,10% calc(100% - 8px),5% 100%,0 calc(100% - 8px))}.paper pre{font-family:Atkinson Hyperlegible Mono,ui-monospace,Consolas,monospace;font-size:min(12px,3vw);line-height:1.7;white-space:pre}.preview .paper pre{font-size:min(12px,2.6vw)}.paper .fix{font-weight:700;--tw-text-opacity:1;color:rgb(190 30 22/var(--tw-text-opacity,1))}.fold{margin-left:1rem;margin-right:1rem;margin-top:1rem;border-top-width:1px;--tw-border-opacity:1;border-color:rgb(217 220 222/var(--tw-border-opacity,1));padding-top:.75rem}.fold summary{cursor:pointer;font-weight:600}.check{display:flex;gap:.5rem;padding-top:.5rem;padding-bottom:.5rem}.check .badge{margin-top:0}#rawTextPre{margin-top:.5rem;overflow:auto;white-space:pre-wrap;--tw-bg-opacity:1;background-color:rgb(236 238 239/var(--tw-bg-opacity,1));padding:.75rem;font-family:Atkinson Hyperlegible Mono,ui-monospace,Consolas,monospace;font-size:.875rem;line-height:1.25rem;max-height:18rem}#toasts{pointer-events:none;position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:50;flex-direction:column;gap:.5rem}#toasts,.toast{display:flex;align-items:center}.toast{pointer-events:auto;gap:.75rem;border-radius:.25rem;--tw-bg-opacity:1;background-color:rgb(22 24 26/var(--tw-bg-opacity,1));padding:.75rem 1rem;font-weight:600;--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1));max-width:40rem;box-shadow:0 6px 20px rgba(0,0,0,.25);--ring:#fff;animation:rise .2s ease-out}.toast-error{--tw-bg-opacity:1;background-color:rgb(190 30 22/var(--tw-bg-opacity,1))}.toast .icon-btn{color:#fff}.toast .icon-btn:hover{background:hsla(0,0%,100%,.18)}@keyframes rise{0%{opacity:0;transform:translateY(8px)}}.dragging:after{content:"Drop the bill to check it";position:fixed;inset:.75rem;z-index:40;display:grid;place-items:center;border-radius:.25rem;font-size:1.875rem;line-height:2.25rem;font-weight:800;background:rgba(255,203,31,.94);border:4px dashed #16181a;pointer-events:none}@media (min-width:640px){.settings{grid-template-columns:9rem 2fr 1fr}}@media (min-width:1024px){.start{grid-template-columns:1.15fr 1fr;align-items:start;gap:4rem}.start h1{font-size:5rem}.verdict h1{font-size:3rem}.desk{grid-template-columns:minmax(0,5fr) minmax(0,8fr)}.desk:has(#previewContent:empty){grid-template-columns:minmax(0,52rem)}.preview{position:sticky;top:1rem}#previewScroll{max-height:calc(100vh - 8rem)}}@media (max-width:639px){#itemsTable thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}#itemsTable,#itemsTable tbody,#itemsTable tfoot{display:block}#itemsTable tr[data-row]{display:grid;grid-template-columns:2rem minmax(0,.5fr) minmax(0,1fr) minmax(0,.75fr) 2.75rem;gap:.35rem .6rem;padding:.7rem 1rem .8rem;border-bottom:1px solid #d9dcde}#itemsTable tr[data-row] td{width:auto;padding:0}#itemsTable .item,#itemsTable .tick{grid-row:1}#itemsTable .item{grid-column:2/5}#itemsTable .qty{grid-column:2}#itemsTable tr[data-row] .amount{grid-column:4/6}#itemsTable tr[data-row] .del{grid-area:1/5}#itemsTable [data-label]:before{content:attr(data-label);display:block;font-size:.875rem;line-height:1.25rem;--tw-text-opacity:1;color:rgb(86 93 99/var(--tw-text-opacity,1))}#itemsTable tr[data-row] .amount:after{top:1.05rem}#itemsTable .add,#itemsTable .empty{display:block;padding:.5rem 1rem}#itemsTable tfoot tr{display:grid;grid-template-columns:2rem minmax(0,1fr) 8.5rem;padding:0 1rem}#itemsTable tfoot tr>*{padding:.25rem 0;width:auto}#itemsTable tfoot .amount,#itemsTable tfoot .tick{width:auto;padding-left:0}#itemsTable tfoot .del{display:none}#itemsTable tfoot th,tfoot .note{text-align:left}tfoot tr:first-child{border-top:2px solid #16181a}tfoot tr:first-child>*{border-top:0}}@media (pointer:coarse){.btn,.cell,.cell-box,.fold summary,.icon-btn,.link{min-height:44px}.link{display:inline-flex;align-items:center}.icon-btn{min-width:44px}}@media (prefers-reduced-motion:no-preference){#progBar{transition:width .2s}}@media (prefers-reduced-motion:reduce){.toast{animation-name:fade}.btn-main:active,.btn:active,.icon-btn:active{transform:none}}@keyframes fade{0%{opacity:0}}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}.fixed{position:fixed}.mx-4{margin-left:1rem;margin-right:1rem}.mt-1{margin-top:.25rem}.mt-10{margin-top:2.5rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-5{margin-top:1.25rem}.mt-8{margin-top:2rem}.block{display:block}.flex{display:flex}.table{display:table}.hidden{display:none}.\!w-auto{width:auto!important}.min-w-0{min-width:0}.flex-1{flex:1 1 0%}.shrink{flex-shrink:1}.resize{resize:both}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-baseline{align-items:baseline}.gap-2{gap:.5rem}.gap-x-5{-moz-column-gap:1.25rem;column-gap:1.25rem}.gap-x-6{-moz-column-gap:1.5rem;column-gap:1.5rem}.gap-y-3{row-gap:.75rem}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.font-mono{font-family:Atkinson Hyperlegible Mono,ui-monospace,Consolas,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-sm{font-size:.875rem;line-height:1.25rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.text-soft{--tw-text-opacity:1;color:rgb(86 93 99/var(--tw-text-opacity,1))}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}@media(pointer:coarse){.\[\@media\(pointer\:coarse\)\]\:hidden{display:none}}</style>
+</head>
+
+<body data-view="start">
+  <noscript><p class="wrap py-4 font-bold">Bill Hawk needs JavaScript to read and check bills.</p></noscript>
+  <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,application/pdf,.pdf" hidden />
+
+  <div class="band" id="band">
+    <header class="wrap bar">
+      <span class="brand">Bill Hawk</span>
+      <nav aria-label="Bill actions">
+        <button id="newBillBtn" class="link on-bill">Check another bill</button>
+        <button id="clearBtn" class="link on-bill">Start over</button>
+        <button id="settingsToggle" class="link" aria-expanded="false" aria-controls="settingsPanel">Settings</button>
+      </nav>
+    </header>
+
+    <!-- Settings; the key and threshold are kept in localStorage -->
+    <section id="settingsPanel" class="wrap settings" aria-label="Settings" hidden>
+      <div>
+        <label for="toleranceInput">Ignore up to</label>
+        <input id="toleranceInput" type="number" min="0" max="5" step="0.01" value="0.02" class="cell-box font-mono" />
+        <p class="hint mt-1">Small rounding gaps are not marked.</p>
+      </div>
+      <div>
+        <label for="apiKeyInput">OCR.space key</label>
+        <div class="flex gap-2">
+          <input id="apiKeyInput" type="password" class="cell-box font-mono" placeholder="helloworld" autocomplete="off" spellcheck="false" />
+          <button id="apiKeyEye" class="btn" aria-pressed="false">Show</button>
+        </div>
+        <p class="hint mt-1">OCR.space gives hard-to-read bills a second try online. The shared test key <code>helloworld</code> is slow and often busy. Your key is saved in this browser.
+          <a href="https://ocr.space/ocrapi/freekey" target="_blank" rel="noopener" class="link">Get your own free key</a></p>
+      </div>
+      <div>
+        <label for="fallbackThreshold">Offer a second try below (%)</label>
+        <input id="fallbackThreshold" type="number" min="0" max="100" step="1" value="65" class="cell-box font-mono" />
+        <p class="hint mt-1">How sure the first reading must be. You are asked before each automatic upload.</p>
+      </div>
+    </section>
+
+    <!-- Start screen -->
+    <main class="wrap start on-start">
+      <div class="start-copy">
+        <h1>Does your bill add up?</h1>
+        <p class="mt-5">Pick a photo or PDF of a bill. Bill Hawk reads each line, redoes the math and marks what’s wrong.</p>
+        <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <button id="dropZone" class="btn-main">Choose a bill</button>
+          <span class="font-semibold [@media(pointer:coarse)]:hidden">or drop it anywhere on this page</span>
+        </div>
+        <div class="mt-5 flex flex-wrap gap-x-6">
+          <button id="sampleBtn" class="link">Try a sample bill</button>
+          <button id="manualBtn" class="link">Type one in</button>
+        </div>
+        <p class="mt-10">Your bill is read on this device. It only goes online if you agree to a second reading.</p>
+      </div>
+      <div class="paper" role="img" aria-label="Sample receipt. The eggs line, 2 at 4.25, is printed as 9.50 and marked in red: should be 8.50."><pre id="demoReceipt" aria-hidden="true"></pre></div>
+    </main>
+
+    <!-- The answer -->
+    <section id="verdict" class="wrap verdict on-bill" aria-label="Result" tabindex="-1">
+      <div id="progressPanel" hidden>
+        <div class="flex flex-wrap items-baseline gap-x-5">
+          <p id="progStatus" class="text-2xl font-extrabold">Getting ready</p>
+          <span id="progPct" class="font-mono">0%</span>
+          <button id="progCancel" class="link">Cancel</button>
+        </div>
+        <div id="progTrack" class="track" role="progressbar" aria-label="Scan progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progBar"></div></div>
+      </div>
+      <!-- Reads each stage of a scan to screen readers; must exist before its text changes -->
+      <p id="progAnnounce" role="status" class="sr-only"></p>
+      <div id="answer">
+        <div role="status">
+          <h1 id="bannerTitle"></h1>
+          <p id="bannerDetail" class="verdict-detail"></p>
+        </div>
+        <ul id="problems" class="problems" aria-label="Problems found"></ul>
+      </div>
+    </section>
+  </div>
+
+  <main class="wrap desk on-bill">
+    <section class="preview" aria-labelledby="previewName">
+      <div class="pane-head">
+        <div class="min-w-0 flex-1"><h2 id="previewName" class="truncate">Your bill</h2><p id="previewMeta" class="hint"></p></div>
+        <div class="zoom">
+          <button id="zoomOut" class="icon-btn" aria-label="Zoom out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+          <button id="zoomReset" class="link font-mono"><span class="sr-only">Reset zoom, now </span><span id="zoomLabel">100%</span></button>
+          <button id="zoomIn" class="icon-btn" aria-label="Zoom in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+      </div>
+      <div class="select-bar">
+        <button id="selectBtn" class="link">Add lines from part of the bill</button>
+        <div id="selectTools" hidden>
+          <p id="selectHelp">Drag over the lines to add.</p>
+          <button id="readAreaBtn" class="btn">Add these lines</button>
+          <button id="selectCancel" class="link">Cancel</button>
+        </div>
+      </div>
+      <div id="previewScroll" tabindex="0" role="region" aria-label="Bill image"><div id="previewContent"></div></div>
+    </section>
+
+    <section class="ledger" aria-labelledby="ledgerTitle">
+      <div class="pane-head">
+        <h2 id="ledgerTitle">What was read</h2>
+        <label class="flex items-center gap-2">Currency
+          <select id="currencySelect" class="cell-box !w-auto">
+            <option value="$">$</option><option value="₹">₹</option><option value="€">€</option><option value="£">£</option><option value="">none</option>
+          </select>
+        </label>
+      </div>
+      <div id="ocrMetaRow" class="source" hidden>
+        <span id="engineBadge"></span>
+        <button id="retryOcrSpaceBtn" class="link" title="Uploads this file to OCR.space, a third-party service">Upload to OCR.space and read again</button>
+      </div>
+
+      <table id="itemsTable">
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">Check</span></th>
+            <th scope="col">Item</th>
+            <th scope="col" class="num">Qty</th>
+            <th scope="col" class="num">Price</th>
+            <th scope="col" class="num">Amount</th>
+            <th scope="col"><span class="sr-only">Delete</span></th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody"></tbody>
+        <tbody><tr class="add"><td class="tick"></td><td colspan="5"><button id="addItemBtn" class="link">Add a line</button></td></tr></tbody>
+        <tfoot id="summaryCard">
+          <tr>
+            <td class="tick"><span id="tick-subtotal"></span></td>
+            <th scope="row" colspan="3"><label for="sum-subtotal">Subtotal</label><p class="hint" id="hint-subtotal"></p></th>
+            <td class="amount"><input id="sum-subtotal" aria-describedby="hint-subtotal" data-f="subtotal" class="cell cell-num" inputmode="decimal" autocomplete="off" /></td>
+            <td class="del"></td>
+          </tr>
+          <tr>
+            <td class="tick"><span id="tick-discount"></span></td>
+            <th scope="row" colspan="3"><label for="sum-discount">Discount</label><p class="hint" id="hint-discount"></p></th>
+            <td class="amount"><input id="sum-discount" aria-describedby="hint-discount" data-f="discount" class="cell cell-num" inputmode="decimal" autocomplete="off" /></td>
+            <td class="del"></td>
+          </tr>
+          <tr>
+            <td class="tick"><span id="tick-tax"></span></td>
+            <th scope="row" colspan="3"><label for="sum-tax">Tax</label><p class="hint" id="hint-tax">GST, CGST, SGST or VAT</p></th>
+            <td class="amount"><input id="sum-tax" aria-describedby="hint-tax" data-f="tax" class="cell cell-num" inputmode="decimal" autocomplete="off" /></td>
+            <td class="del"></td>
+          </tr>
+          <tr>
+            <td class="tick"><span id="tick-other"></span></td>
+            <th scope="row" colspan="3"><label for="sum-other">Other charges</label><p class="hint" id="hint-other">Delivery, service or rounding. Use − to subtract</p></th>
+            <td class="amount"><input id="sum-other" aria-describedby="hint-other" data-f="other" class="cell cell-num" inputmode="decimal" autocomplete="off" /></td>
+            <td class="del"></td>
+          </tr>
+          <tr>
+            <td class="tick"><span id="tick-tip"></span></td>
+            <th scope="row" colspan="3"><label for="sum-tip">Tip</label><p class="hint" id="hint-tip"></p></th>
+            <td class="amount"><input id="sum-tip" aria-describedby="hint-tip" data-f="tip" class="cell cell-num" inputmode="decimal" autocomplete="off" /></td>
+            <td class="del"></td>
+          </tr>
+          <tr class="total">
+            <td class="tick"><span id="tick-grandTotal"></span></td>
+            <th scope="row" colspan="3"><label for="sum-grandTotal">Total</label><p class="hint" id="hint-grandTotal"></p></th>
+            <td class="amount"><input id="sum-grandTotal" aria-describedby="hint-grandTotal" data-f="grandTotal" class="cell cell-num" inputmode="decimal" autocomplete="off" /></td>
+            <td class="del"></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="mx-4 mt-5 flex flex-wrap gap-2">
+        <button id="exportCsvBtn" class="btn">Save as CSV</button>
+        <button id="exportJsonBtn" class="btn">Save as JSON</button>
+      </div>
+
+      <details class="fold">
+        <summary>How it was checked</summary>
+        <div id="auditList" class="mt-2"></div>
+      </details>
+      <details class="fold" id="rawDetails">
+        <summary>Text as scanned</summary>
+        <button id="copyRawBtn" class="btn mt-3">Copy text</button>
+        <pre id="rawTextPre" tabindex="0"></pre>
+      </details>
+    </section>
+  </main>
+
+  <footer class="wrap on-bill py-6 text-sm text-soft">Bills are read with Tesseract.js and PDF.js in your browser. OCR.space is a separate online service, used only when you agree.</footer>
+
+  <div id="toasts" aria-live="polite"></div>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     PART 1 — PURE LOGIC (no DOM): money parsing, receipt parsing, audit.
+     Kept in its own script block (marked with the data-logic attribute)
+     so it can be unit-tested independently of the UI.
+════════════════════════════════════════════════════════════════════ -->
+<script data-logic>
+'use strict';
+
+/* ---------- Money helpers (integer cent/paisa arithmetic) ---------- */
+
+/**
+ * Parse a loose human/OCR money string into a float.
+ * Handles "$12.50", "1,234.56", "26,97" (EU decimal comma), "-2.00", " 8 ".
+ * Returns NaN when nothing numeric remains.
+ */
+function parseMoney(s) {
+  if (s === null || s === undefined) return NaN;
+  s = String(s).replace(RX_RUPEE_END, '$1');          // the dash in "40/-" is not a minus
+  s = s.replace(/[^0-9.,\-]/g, '');           // strip currency symbols, letters, spaces
+  const neg = s.indexOf('-') !== -1;
+  s = s.replace(/-/g, '');
+  if (!s) return NaN;
+  const commas = (s.match(/,/g) || []).length;
+  if (s.indexOf('.') !== -1 && s.lastIndexOf(',') > s.lastIndexOf('.')) {
+    s = s.replace(/\./g, '').replace(',', '.');       // "1.234,56" → European format
+  } else if (s.indexOf('.') !== -1) {
+    s = s.replace(/,/g, '');                          // "1,234.56" → thousands separators
+  } else if (commas === 1 && /,\d{1,2}$/.test(s)) {
+    s = s.replace(',', '.');                          // "26,97"  → European decimal comma
+  } else {
+    s = s.replace(/,/g, '');                          // "1,234" or "12,345" → thousands
+  }
+  const v = parseFloat(s);
+  if (!isFinite(v)) return NaN;
+  return neg ? -v : v;
+}
+
+/** Float → integer cents. Math.round kills the classic 0.1+0.2 float dust. */
+function toCents(v) { return Math.round(v * 100); }
+
+/** cents → "12.34" (no symbol) */
+function centsToStr(c) { return (c / 100).toFixed(2); }
+
+/** float → fixed "12.34" string used for parsed summary fields */
+function fmt2(v) { return v.toFixed(2); }
+
+/* ---------- OCR text cleaning patterns ---------- */
+const RX_RUPEE_END = /(\d[\d,]*(?:\.\d{1,2})?)\s?\/\s?[-–—=~](?:00\b)?/g; // 40/-, 40/=, 6935/=00: "rupees only"; OCR also reads 40/~
+const RX_URL     = /\b(?:https?:\/\/|www\.)\S+/gi;
+const RX_DATE    = /\b\d{1,4}[\/.\-]\d{1,4}[\/.\-]\d{2,4}\b/g;      // 12/29/2026, 2026-12-29
+const RX_TIME    = /\b\d{1,2}:\d{2}(?::\d{2})?\b/g;                 // 09:41, 14:32:07
+const RX_PHONE   = /\(?\d{3}\)?[ \-.]\d{3}[ \-.]\d{4}\b/g;          // (555) 210-4455
+const RX_LONGNUM = /\b\d{5,}(?![.,]?\d)/g;                          // receipt #102938, GSTIN digits, SKUs
+const RX_ID      = /\b\d{9,}(?![.,]?\d)/g;                          // too long to be an amount on any line
+const RX_AMOUNTS = /\btotal\b|\s\d+(?:[.,]\d+)?(?:\s*[x×*@]\s*|\s+)\d[\d.,]*\s+\d[\d.,]*$/i; // lines where 45000 is money
+const RX_PIPES   = /[|·•]+/g;                                       // OCR column separators
+
+/* ---------- Line classification ---------- */
+
+/** Payment and reference lines: the keyword is followed directly by a number ("Cash 10.00", but not "Cash Box 10.00"). */
+const NOISE_RE = /^(?:cash|change|visa|master\s*card|maestro|amex|discover|diners|debit|credit|card|upi|tender(?:ed)?|payment|paid|balance|tel|telephone|phone|ph|mob|mobile|fax|invoice|receipt|bill|order|reg|register|terminal|txn|transaction|auth|ref|reference|pin|gstin)\b(?:\s*(?:no|number|id|card|debit|credit|due|paid|payment|tendered|amount)\b)*[^a-z\d]*(?:\d|$)/i;
+
+/** Extra charges that are printed between the subtotal and the total. */
+const CHARGE_RE = /\b(?:fees?|charges?|surcharge|delivery|shipping|postage|freight|courier|handling|packing|packaging|parcel|deposit|cess|rounding)\b|\bround(?:ed|ing)?[\s-]*off\b/i;
+
+/** "Total Yogurt 3.99": a product name follows the word, not an amount or a billing term. */
+const TOTAL_PRODUCT_RE = /\btotal\s+(?!(?:amount|amt|due|payable|paid|pay|to|bill|price|sales?|cost|charges?|value|inc|incl\w*|with|net|gross|inr|usd|eur|gbp|aud|cad)\b)[a-z]{3,}/i;
+
+/** Lines that contain a summary keyword but carry no amount for it. */
+const NOT_SUMMARY_RE = /\btax\s*invoice\b|\b(?:gst|vat|tax)\s*(?:in|no|id|reg)\b|\btotal\s*(?:no\.?\s*of\s*)?(?:items?|qty|quantity|pcs)\b|\bsuggested\b|\btotal\s*savings?\b|\byou\s*(?:have\s*)?saved\b/i;
+
+/**
+ * Summary keywords, checked in priority order (SUBTOTAL before TOTAL,
+ * TAX before TOTAL, DISCOUNT before TOTAL …).
+ * → ['subtotal' | 'tax' | 'discount' | 'tip' | 'grandTotal', regex]
+ */
+const SUMMARY_RE = [
+  ['subtotal',  /sub\s*[-_. ]?\s*total|\btotal\s*(?:before|excl)/i],
+  ['grandTotal',/\btotal\b.*\binc(?:l|luding|lusive)?\b/i],              // "Total incl. GST"
+  ['discount',  /discount|promo(?:tion)?|coupon|savings|rebate|^less\b[:\s]*-?[\d.]/i],
+  ['tip',       /\btips?\b|gratuity/i],
+  ['tax',       /\b(?:tax|gst|cgst|sgst|vat|hst|pst|qst|iva)\b/i],
+  ['grandTotal',/grand\s*total|total\s*due|amount\s*due|balance\s*due|\btotal\b/i],
+];
+
+/**
+ * Extract money token strings from a cleaned line.
+ * Token = 2-decimal amount ("3.00", "26,97") OR any loose number ("8.5", "2").
+ */
+function extractMoneyTokens(s) {
+  const re = /-?(?:\d[\d.,]*[.,]\d{1,2}|\d[\d,]*|[.,]\d{1,2})/g;
+  return s.replace(/\d+(?:[.,]\d+)?\s*%/g, ' ').match(re) || [];   // "9%" is a rate, not an amount
+}
+
+/**
+ * Pick the summary value from a line's tokens: prefer the LAST token that
+ * looks like real money (exactly 2 decimals) so "TAX (8.5%) 1.48" → 1.48,
+ * then fall back to the last token of any shape.
+ */
+function pickSummaryValue(tokens) {
+  if (!tokens.length) return null;
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    if (/-?\d[\d.,]*[.,]\d{2}$/.test(tokens[i]) || /^-?[.,]\d{2}$/.test(tokens[i])) {
+      const v = parseMoney(tokens[i]);
+      if (isFinite(v)) return v;
+    }
+  }
+  const v = parseMoney(tokens[tokens.length - 1]);
+  return isFinite(v) ? v : null;
+}
+
+/* ---------- Line-item patterns ----------
+   M2 = a printed money amount with exactly two decimals (both "." and ","). */
+const M2 = String.raw`(?:-?\d[\d.,]*[.,]\d{2}|-?[.,]\d{2})`;
+const AMT = String.raw`(?:` + M2 + String.raw`|\d[\d,]*)`;   // also whole amounts; only safe next to a quantity
+const ITEM_PATTERNS = [
+  // A: "DESC 2 x 4.25 9.50" / "DESC 2@4.25 9.50" / table columns "DESC 2 4.25 9.50"
+  new RegExp(String.raw`^(.+?)\s+(\d+(?:[.,]\d+)?)(?:\s*[x×*@]\s*|\s+)(` + AMT + String.raw`)\s+(` + AMT + String.raw`)$`, 'i'),
+  // B: "2 DESC 1.50 3.00" (leading quantity)
+  new RegExp(String.raw`^(\d+(?:[.,]\d+)?)\s+(.+?)\s+(` + M2 + String.raw`)\s+(` + M2 + String.raw`)$`, 'i'),
+  // C: "DESC 4.25 9.50" (two amounts: unit + total, qty inferred when divisible)
+  new RegExp(String.raw`^(.+?)\s+(` + M2 + String.raw`)\s+(` + M2 + String.raw`)$`, 'i'),
+  // D: "DESC 2.49" (single amount → qty 1, unit = total)
+  new RegExp(String.raw`^(.+?)\s+(` + M2 + String.raw`)$`, 'i'),
+];
+/** "Idli 40": any text that ends in a number fits this, so parseReceipt only uses it as a second attempt. */
+const WHOLE_PRICE_RE = /^(.+?)\s+(\d[\d,]*)$/;
+/** "Tea 1/2 Kg 12.00 6.00": a quantity with its unit, printed just before the rate and the amount. Not g or ml: those are mostly pack sizes. */
+const UNIT_QTY_RE = new RegExp(String.raw`(?:^|\s)((?:\d+\s+)?\d+\s*\/\s*[1-9]\d*|\d+(?:[.,]\d+)?)\s*(?:kgs?|kilos?|l|lt|ltrs?|lit(?:re|er)s?|pcs?|pieces?|nos?|units?|doz(?:en)?|pkts?|m|mtrs?|met(?:re|er)s?)\b[.,]*\s+(`
+  + AMT + String.raw`)\s+(` + AMT + String.raw`)$`, 'i');
+const DECIMAL_END_RE = new RegExp(M2 + '$');
+const NOT_PRICE_RE = /^(?:table|token|kot|covers?|guests?|pax|floor|page)\b/i;
+
+/** "1/2" → 0.5, "1 1/2" → 1.5, "2.5" → 2.5 */
+function parseQty(s) {
+  const f = /^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/.exec(s);
+  return f ? +((+f[1] || 0) + f[2] / f[3]).toFixed(4) : parseMoney(s);
+}
+
+function cleanDesc(d) {
+  return String(d)
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s\-–—.:•|]+|[\s\-–—.:|]+$/g, '')
+    .trim();
+}
+
+/** Build an item object, or null when the "description" is not plausible. */
+function mkItem(desc, qty, unit, total) {
+  desc = cleanDesc(desc);
+  if (!/[A-Za-z\u00C0-\u024F]/.test(desc) || desc.length < 2) return null; // must contain letters
+  return { desc, qty: String(qty), unit, total };
+}
+
+/**
+ * Try the four item shapes on one cleaned line. Returns {desc,qty,unit,total}
+ * with all values as strings, or null if the line is not a line item.
+ */
+function tryParseItem(work) {
+  let m;
+  // Pattern A: desc qty x unit total
+  const a = (m = ITEM_PATTERNS[0].exec(work)) && mkItem(m[1], m[2], fmt2(parseMoney(m[3])), fmt2(parseMoney(m[4])));
+  // Pattern B: qty desc unit total
+  const b = (m = ITEM_PATTERNS[1].exec(work)) && mkItem(m[2], m[1], fmt2(parseMoney(m[3])), fmt2(parseMoney(m[4])));
+  // "2 COKE 500 1.50 3.00" fits both: prefer B only when its arithmetic is the one that works.
+  const adds = (i) => Math.abs(parseMoney(i.qty) * i.unit - i.total) < 0.005;
+  if (a && !(b && adds(b) && !adds(a))) return a;
+  if (b) return b;
+  // Pattern C: desc amount amount
+  if ((m = ITEM_PATTERNS[2].exec(work))) {
+    const a = parseMoney(m[2]), b = parseMoney(m[3]);
+    let qty = 1, unit = a;
+    if (Math.abs(a - b) < 0.005) {
+      qty = 1; unit = a;                                   // "MILK 2.99 2.99" → unit printed twice
+    } else if (a > 0 && b > a && Math.abs(b / a - Math.round(b / a)) < 0.005) {
+      qty = Math.round(b / a);                             // "BANANAS 0.75 1.50" → qty inferred = 2
+    }
+    return mkItem(m[1], String(qty), fmt2(unit), fmt2(b));
+  }
+  // "Rice 5 Kg 40 200": whole prices after a quantity with its unit. Kept as one price here;
+  // parseLines splits it once it knows that "5 Kg" is the quantity.
+  if ((m = UNIT_QTY_RE.exec(work))) {
+    const price = fmt2(parseMoney(m[3]));
+    return mkItem(work.replace(/\s+\S+\s+\S+$/, ''), '1', price, price);
+  }
+  // Pattern D: desc total
+  if ((m = ITEM_PATTERNS[3].exec(work))) {
+    const v = parseMoney(m[2]);
+    return mkItem(m[1], '1', fmt2(v), fmt2(v));
+  }
+  return null;
+}
+
+/**
+ * Parse raw OCR text into { items, summary }.
+ *  - items:   [{desc, qty, unit, total}] (strings; qty defaults to "1")
+ *  - summary: {subtotal, tax, discount, tip, other, grandTotal} ("" when absent;
+ *             tax, discount and other charges are summed when printed on several lines)
+ * Position matters: above the subtotal/total a line is an item, below it is
+ * a charge, a payment or a note.
+ * @param {boolean} whole    also accept a single whole-number price ("Idli 40")
+ * @param {boolean} longNums keep 5+ digit numbers on every line ("Laptop 45000")
+ */
+function parseLines(raw, whole, longNums) {
+  let items = [];
+  const summary = { subtotal: '', tax: '', discount: '', tip: '', other: '', grandTotal: '' };
+  const add = (field, v) => { summary[field] = fmt2((parseMoney(summary[field]) || 0) + v); };
+  const earlyDiscounts = [];      // discounts printed above the subtotal, kept as negative items
+  let itemsDone = false;          // set by the first subtotal/total below an item (some invoices also print one on top)
+  let decimals = false;           // a line was printed with a price like 40.00
+  const unitQtys = [];            // lines with a quantity like "5 Kg": {item, qty, unit, total}
+  let lateCharges = 0;            // charges below a total; they count only if a new total follows
+
+  for (const line of String(raw || '').split(/\r?\n/)) {
+    // 1) Clean the line: strip URLs, dates, times, phones, long IDs, pipes, currency glyphs.
+    let work = line
+      .replace(RX_URL, ' ')
+      .replace(RX_RUPEE_END, (_, n) => (n.includes('.') ? n : n + '.00') + ' ')   // the mark proves it is a price
+      .replace(RX_DATE, ' ')
+      .replace(RX_TIME, ' ')
+      .replace(RX_PHONE, ' ')
+      .replace(RX_PIPES, ' ')
+      .replace(/[$€£₹]/g, '')
+      .replace(/\brs\.?/gi, ' ')
+      .replace(/\(-\)\s*/g, '-')                                // "(-) 0.40"
+      .replace(/(\d[\d.,]*[.,]\d{2})-(?=\s|$)/g, '-$1')         // "5.00-"
+      .replace(RX_ID, ' ')
+      .trim();
+    if (!longNums && !RX_AMOUNTS.test(work) && !UNIT_QTY_RE.test(work)) work = work.replace(RX_LONGNUM, ' ');
+    work = work.replace(/\s+/g, ' ').trim();
+    if (work.length < 2 || NOT_SUMMARY_RE.test(work)) continue;
+
+    // 2) Summary keywords first (SUBTOTAL / TAX / TOTAL / DISCOUNT / TIP …).
+    const match = SUMMARY_RE.find(([, re]) => re.test(work));
+    if (match && !(match[0] === 'grandTotal' && !itemsDone && TOTAL_PRODUCT_RE.test(work))) {
+      const field = match[0];
+      const v = pickSummaryValue(extractMoneyTokens(work));
+      if (v === null) continue;
+      if (field === 'tax') {
+        if (/\btotal\b/i.test(work)) summary.tax = fmt2(v);      // "Total Tax" restates the CGST/SGST lines
+        else add('tax', v);
+      } else if (field === 'discount') {                        // often printed as "-2.00"
+        if (itemsDone) add('discount', Math.abs(v));
+        else {
+          const amount = fmt2(-Math.abs(v));
+          const item = mkItem(work.replace(/[\s\-\d.,]+$/, ''), 1, amount, amount);
+          if (item) { items.push(item); earlyDiscounts.push(item); }
+        }
+      } else if (field === 'tip') {
+        // "Tip 20% 10.00" below the total is a suggestion, not a charge.
+        if (summary.grandTotal === '' || !work.includes('%')) summary.tip = fmt2(v);
+      } else if (field === 'subtotal') {
+        summary.subtotal = fmt2(v);
+        itemsDone = items.length > 0;
+      } else {
+        // What is left to pay ("BALANCE DUE 0.00") must not replace the bill total.
+        if (summary.grandTotal !== '' && (v === 0 || /\bbalance\b/i.test(work))) continue;
+        if (summary.grandTotal !== '' && fmt2(v) !== summary.grandTotal && lateCharges) add('other', lateCharges);
+        lateCharges = 0;
+        summary.grandTotal = fmt2(v);                           // last one wins
+        itemsDone = items.length > 0;
+      }
+      continue;
+    }
+
+    // 3) Below the subtotal/total: known charges count, everything else is payment info or notes.
+    if (itemsDone) {
+      const v = CHARGE_RE.test(work) ? pickSummaryValue(extractMoneyTokens(work)) : null;
+      if (v !== null && summary.grandTotal === '') add('other', v);
+      else if (v !== null) lateCharges += v;
+      continue;
+    }
+
+    // 4) Above it: a line item, unless it is a payment or reference line.
+    if (NOISE_RE.test(work)) continue;
+    let item = tryParseItem(work), m;
+    if (!item && whole && !NOT_PRICE_RE.test(work) && (m = WHOLE_PRICE_RE.exec(work))) {
+      const price = fmt2(parseMoney(m[2]));
+      item = mkItem(m[1], 1, price, price);
+    }
+    if (item) items.push(item);
+    if (item && DECIMAL_END_RE.test(work)) decimals = true;
+    if (item && (m = UNIT_QTY_RE.exec(work))) unitQtys.push({ item, qty: parseQty(m[1]), unit: parseMoney(m[2]), total: parseMoney(m[3]) });
+  }
+
+  // "5 Kg" can be the quantity or a pack size ("Rice 5 Kg 250.00 500.00" is two bags). It is the quantity
+  // when it multiplies out on at least half the lines; equal amounts fit both readings, so they have no vote.
+  const votes = unitQtys.filter((u) => u.unit !== u.total);
+  if (votes.length && votes.filter((u) => Math.abs(u.qty * u.unit - u.total) < 0.015).length >= votes.length / 2) {
+    for (const u of unitQtys) Object.assign(u.item, { qty: String(u.qty), unit: fmt2(u.unit) });
+  }
+
+  // Early discounts stay in the item list only when the printed subtotal is net of them.
+  if (earlyDiscounts.length) {
+    const rest = items.filter((it) => !earlyDiscounts.includes(it));
+    const gross = rest.reduce((sum, it) => sum + toCents(parseMoney(it.total)), 0);
+    if (summary.subtotal === '' || toCents(parseMoney(summary.subtotal)) === gross) {
+      items = rest;
+      for (const d of earlyDiscounts) add('discount', -parseMoney(d.total));
+    }
+  }
+  return { items, summary, decimals };
+}
+
+/**
+ * Parse a receipt. Single whole-number prices are trusted only when the bill then adds up.
+ * If no line has a decimal price they are returned anyway, marked `guessed`, so the user can fix them.
+ */
+function parseReceipt(raw) {
+  const addsUp = (p) => {
+    const a = auditBill(p.items, p.summary, 2);
+    return a.okOverall && !!(a.subtotalCheck || a.grandCheck);
+  };
+  const strict = parseLines(raw, false, false);
+  if (addsUp(strict)) return strict;
+  const attempts = [parseLines(raw, true, false), parseLines(raw, true, true)];
+  const good = attempts.find(addsUp);
+  if (good) return good;
+  const guess = attempts.find((p) => p.items.length && (p.summary.subtotal !== '' || p.summary.grandTotal !== ''));
+  return !strict.decimals && guess && guess.items.length > strict.items.length ? { ...guess, guessed: true } : strict;
+}
+
+/**
+ * The audit engine — pure integer-cent arithmetic.
+ * @param {Array}  items    [{desc, qty, unit, total}] string values
+ * @param {Object} summary  {subtotal, tax, discount, tip, other, grandTotal} (""
+ *                          or non-numeric = not provided)
+ * @param {number} tolC     tolerance in cents (e.g. 2 for ±0.02)
+ * @param {boolean} poorScan the numbers come from a scan that was hard to read
+ */
+function auditBill(items, summary, tolC, poorScan) {
+  // -- Per-row check: Qty × Unit Price == Line Total -------------------------
+  const rows = items.map(function (it) {
+    const q = parseMoney(it.qty), u = parseMoney(it.unit), t = parseMoney(it.total);
+    const hasQ = it.qty !== '' && isFinite(q);
+    const hasU = it.unit !== '' && isFinite(u);
+    const hasT = it.total !== '' && isFinite(t);
+    const totalC = hasT ? toCents(t) : null;
+    const expectedC = hasQ && hasU ? Math.round(q * u * 100) : null;
+    const ok = expectedC !== null && totalC !== null
+      ? Math.abs(expectedC - totalC) <= tolC
+      : null;
+    return {
+      desc: it.desc,
+      expectedC: expectedC,
+      totalC: totalC,
+      ok: ok,
+      varianceC: ok !== null ? totalC - expectedC : null,
+    };
+  });
+
+  const itemsSumC = rows.reduce(function (acc, r) { return acc + (r.totalC || 0); }, 0);
+
+  // -- Summary values in cents ("" / garbage → null = not provided) ----------
+  function cents(field) {
+    const v = parseMoney(summary[field]);
+    return summary[field] !== '' && isFinite(v) ? toCents(v) : null;
+  }
+  const subC   = cents('subtotal');
+  const taxC   = cents('tax');
+  const tipC   = cents('tip');
+  const discC  = Math.abs(cents('discount'));              // a typed "-2.00" still means minus 2.00
+  const otherC = cents('other');
+  const grandC = cents('grandTotal');
+
+  // -- Subtotal check: Σ line totals == printed subtotal ----------------------
+  const subtotalCheck = subC !== null
+    ? {
+        printedC: subC, expectedC: itemsSumC,
+        ok: Math.abs(itemsSumC - subC) <= tolC,
+        varianceC: subC - itemsSumC,
+      }
+    : null;
+
+  // -- Grand-total check: Subtotal + Tax + Tip + Other − Discount == printed total
+  //    (falls back to Σ line totals when no subtotal was printed)
+  const baseC = subC !== null ? subC : itemsSumC;
+  const beforeTaxC = baseC + (tipC || 0) + (otherC || 0) - discC;
+  const matches = (c) => grandC !== null && Math.abs(c - grandC) <= tolC;
+  // UK/EU style receipts: the tax line only says how much of the prices is tax.
+  const taxIncluded = !!taxC && !matches(beforeTaxC + taxC) && matches(beforeTaxC);
+  const computedGrandC = beforeTaxC + (taxIncluded ? 0 : taxC || 0);
+  const grandCheck = grandC !== null
+    ? {
+        printedC: grandC, expectedC: computedGrandC,
+        ok: matches(computedGrandC),
+        varianceC: grandC - computedGrandC,
+      }
+    : null;
+
+  const failingRows = rows.filter(function (r) { return r.ok === false; });
+  const checkedRows = rows.filter(function (r) { return r.ok !== null; });
+  const hasData = checkedRows.length > 0 || subC !== null || grandC !== null;
+  const okOverall = hasData && failingRows.length === 0
+    && (!subtotalCheck || subtotalCheck.ok)
+    && (!grandCheck || grandCheck.ok);
+
+  // One verdict for the banner and both exports. 'check-tax' is not a pass: a forgotten tax looks the same.
+  // Neither is 'unsure': no total to compare with, or a scan too poor to trust.
+  const verdict = !hasData ? 'unchecked' : !okOverall ? 'mismatch' : taxIncluded ? 'check-tax'
+    : !grandCheck || poorScan ? 'unsure' : 'match';
+
+  return {
+    verdict: verdict,
+    rows: rows, itemsSumC: itemsSumC,
+    subtotalCheck: subtotalCheck, grandCheck: grandCheck,
+    computedGrandC: computedGrandC, taxIncluded: taxIncluded,
+    okOverall: okOverall, hasData: hasData,
+    failingRows: failingRows, checkedRows: checkedRows,
+    toleranceC: tolC,
+  };
+}
+
+/* ---------- Image size for OCR ---------- */
+
+/** Scale for reading w × h pixels cut from an image whose long side is fullSide: small photos are enlarged, huge ones shrunk.
+    3, not 2: at 2 the total on sample/images (2).jpg came and went with tiny drawing differences. */
+function ocrScale(fullSide, w, h, maxSide) {
+  return Math.min(fullSide < 1000 ? 3 : 1, maxSide / Math.max(w, h));
+}
+
+/* ---------- Hybrid-OCR fallback heuristics ---------- */
+
+/**
+ * Decide whether the local Tesseract result should trigger the OCR.space
+ * fallback. Returns a reason string, or null when local is good enough:
+ *  - 'blank'          — text missing / under 15 characters
+ *  - 'low-confidence' — Tesseract's mean score below the configured threshold
+ *  - 'no-items'       — text exists but no line item could be parsed
+ */
+function shouldFallback(o) {
+  const t = String(o.text || '').trim();
+  if (t.length < (o.minLength || 15)) return 'blank';
+  if (typeof o.confidence === 'number' && o.confidence < o.threshold) return 'low-confidence';
+  if (!o.itemsCount) return 'no-items';
+  return null;
+}
+
+/**
+ * Rough 0–99 confidence estimate for OCR.space results (the API exposes no
+ * overall score): receipts are number-dense, so the share of lines that
+ * contain digits maps to a plausible confidence band.
+ */
+function estimateConfidence(text) {
+  const lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+  if (!lines.length) return 0;
+  const digitLines = lines.filter(function (l) { return /\d/.test(l); }).length;
+  return Math.min(99, Math.round(55 + 44 * (digitLines / lines.length)));
+}
+
+/* ---------- Multi-page results ---------- */
+
+/** One text for the parser; pages are labelled only when there are several. */
+function joinPages(pages) {
+  return pages.length === 1 ? pages[0]
+    : pages.map((t, i) => '----- Page ' + (i + 1) + ' -----\n' + t).join('\n');
+}
+
+/**
+ * Read pages one by one with readPage(i) → {text, confidence}. A failed page
+ * falls back to its local text and is listed in `missing` instead of
+ * discarding the others. Throws when no page could be read, or on cancel.
+ */
+async function readPages(count, readPage, localPages = []) {
+  const pages = [], missing = [];
+  let confidence = null, error = null, stop = false;
+  for (let i = 0; i < count; i++) {
+    let r = null;
+    if (!stop) {
+      try { r = await readPage(i); }
+      catch (e) {
+        if (e.message === 'cancelled') throw e;
+        error = error || e;
+        stop = /rate limit|timed out/i.test(e.message);       // the next page would only fail the same way
+      }
+    }
+    if (!r) missing.push(i + 1);
+    else if (r.text.trim()) confidence = confidence === null ? r.confidence : Math.min(confidence, r.confidence);
+    pages.push(r ? r.text : localPages[i] || '');
+  }
+  if (missing.length === count) throw error;
+  if (confidence === null) throw new Error('no text returned');
+  return { pages, text: joinPages(pages), confidence, missing };
+}
+
+/* ---------- Selected area: {x, y, w, h} as fractions of the page, so it survives zooming ---------- */
+
+const MIN_AREA = 0.03;            // smaller than this is a slip of the finger
+
+/** Box between two dragged corners, kept inside the page. */
+function dragBox(a, b) {
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const [x1, x2] = [clamp(a.x), clamp(b.x)].sort((p, q) => p - q);
+  const [y1, y2] = [clamp(a.y), clamp(b.y)].sort((p, q) => p - q);
+  return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+}
+
+/** Arrow keys: move the box, or resize it from its bottom right corner. */
+function nudgeBox(box, dx, dy, resize) {
+  const fit = (v, min, max) => Math.min(max, Math.max(min, v));
+  return resize
+    ? { ...box, w: fit(box.w + dx, MIN_AREA, 1 - box.x), h: fit(box.h + dy, MIN_AREA, 1 - box.y) }
+    : { ...box, x: fit(box.x + dx, 0, 1 - box.w), y: fit(box.y + dy, 0, 1 - box.h) };
+}
+
+/** A bill plus what was read from a marked part of it. Totals only fill gaps, so nothing already there changes. */
+function addPart(bill, part) {
+  const summary = { ...bill.summary };
+  for (const f in summary) if (summary[f] === '') summary[f] = part.summary[f];
+  return { items: bill.items.concat(part.items), summary };
+}
+
+/* ---------- Exports ---------- */
+
+/** "match" only says the numbers that were read add up, not that they were read correctly. */
+const VERDICT_TITLES = {
+  unchecked: 'Not checked',
+  match: 'Arithmetic Matches',
+  unsure: 'Not Fully Checked',
+  'check-tax': 'Check Tax',
+  mismatch: 'Discrepancy Found',
+};
+
+function csvCell(v) {
+  v = String(v);
+  if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;                    // OCR text must not run as a spreadsheet formula
+  return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+
+/** Everything the JSON file contains. bill = the app state: {items, summary, tolerance, currency, fileName, rawText, poorScan} */
+function buildExport(bill) {
+  const a = auditBill(bill.items, bill.summary, Math.round(bill.tolerance * 100), bill.poorScan);
+  const num = (s) => { const v = parseMoney(s); return isFinite(v) ? v : null; };
+  const amt = (c) => c === null ? null : +centsToStr(c);
+  const check = (c) => c && { printed: amt(c.printedC), expected: amt(c.expectedC), variance: amt(c.varianceC), ok: c.ok };
+  const summary = {};
+  for (const f of ['subtotal', 'tax', 'discount', 'tip', 'other', 'grandTotal']) summary[f] = num(bill.summary[f]);
+  summary.computedGrandTotal = amt(a.computedGrandC);
+  summary.itemsSum = amt(a.itemsSumC);
+  return {
+    tool: 'Bill Hawk',
+    generatedAt: new Date().toISOString(),
+    sourceFile: bill.fileName || null,
+    currencySymbol: bill.currency,
+    tolerance: bill.tolerance,
+    items: bill.items.map((it, i) => {
+      const r = a.rows[i];
+      return {
+        description: it.desc, quantity: num(it.qty), unitPrice: num(it.unit), lineTotal: num(it.total),
+        expectedLineTotal: amt(r.expectedC),
+        status: r.ok === true ? 'OK' : r.ok === false ? 'MISMATCH' : 'INCOMPLETE',
+        variance: amt(r.varianceC),
+      };
+    }),
+    summary: summary,
+    audit: {
+      verdict: a.verdict,
+      passed: a.verdict === 'match' ? true : a.verdict === 'mismatch' ? false : null,   // null = undecided
+      taxIncluded: a.taxIncluded,
+      lineItemMismatches: a.failingRows.map((r) => ({
+        description: r.desc, printed: amt(r.totalC), expected: amt(r.expectedC), variance: amt(r.varianceC),
+      })),
+      subtotalCheck: check(a.subtotalCheck),
+      grandTotalCheck: check(a.grandCheck),
+      itemsSum: summary.itemsSum,
+      computedGrandTotal: summary.computedGrandTotal,
+    },
+    rawOcrText: bill.rawText,
+  };
+}
+
+/** The same export as CSV text. */
+function buildCsv(out) {
+  const { summary, audit } = out;
+  const row = (...cells) => cells.join(',');
+  const checked = (name, c, printed, expected) => c
+    ? row(name, c.printed, c.expected, !c.ok ? 'MISMATCH' : c === audit.grandTotalCheck && audit.taxIncluded ? 'CHECK TAX' : 'OK', c.variance)
+    : row(name, printed, expected, '', '');
+  return [
+    '# Receipt Audit Export',
+    row('Generated', out.generatedAt),
+    row('Source file', csvCell(out.sourceFile || '—')),
+    row('Tolerance ±', out.tolerance.toFixed(2)),
+    '',
+    '## Line Items',
+    'Description,Quantity,Unit Price,Line Total,Expected Line Total,Status,Variance',
+    ...out.items.map((it) => row(csvCell(it.description), it.quantity, it.unitPrice, it.lineTotal,
+      it.expectedLineTotal, it.status, it.variance)),
+    '',
+    '## Summary',
+    'Field,Printed,Expected,Status,Variance',
+    row('Items sum (Σ line totals)', '', summary.itemsSum, '', ''),
+    checked('Subtotal', audit.subtotalCheck, summary.subtotal, ''),
+    row('Tax', summary.tax, '', '', ''),
+    row('Discount', summary.discount, '', '', ''),
+    row('Tip', summary.tip, '', '', ''),
+    row('Other charges', summary.other, '', '', ''),
+    ...(audit.taxIncluded ? ['Note,The total only matches if tax is already included in the prices'] : []),
+    checked('Grand Total', audit.grandTotalCheck, summary.grandTotal, summary.computedGrandTotal),
+    '',
+    '## Result',
+    row('Status', VERDICT_TITLES[audit.verdict]),
+  ].join('\n');
+}
+</script>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     PART 2 — APP LAYER: state, rendering, OCR pipeline, exports.
+════════════════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const PDFJS_URL     = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+
+/** Load a library the first time it is needed. A failed download is forgotten, so the next file tries again. */
+const loading = {};
+function loadScript(url) {
+  return loading[url] = loading[url] || new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = url;
+    el.onload = resolve;
+    el.onerror = () => { delete loading[url]; el.remove(); reject(new Error('Could not download the file reader. Check your internet connection and try again.')); };
+    document.head.append(el);
+  });
+}
+
+const MAX_PDF_PAGES = 8;          // safety cap for huge documents
+const MAX_IMG_SIDE  = 2000;       // downscale huge photos before OCR
+
+/* ---------- Application state ---------- */
+const state = {
+  items: [],                    // [{desc, qty, unit, total}] — string values for the inputs
+  summary: { subtotal: '', tax: '', discount: '', tip: '', other: '', grandTotal: '' },
+  rawText: '',
+  poorScan: false,              // some numbers came from a scan below the confidence threshold
+  fileName: '',
+  zoom: 1,
+  tolerance: 0.02,
+  currency: '$',
+  lastSource: null,             // prepared OCR input of the last file (for manual retry)
+  lastResult: null,             // {engine, text, confidence, viaFallback, …} of the last run
+};
+let dirty = false;              // hand edits that a new scan would overwrite
+let abortFlag = false;          // set by the Cancel button during OCR
+let pipelineAbort = null;       // AbortController for the run in progress
+let pageBase = 0, pageSpan = 1; // multi-page progress windows for the Tesseract logger
+
+/* ---------- Tiny DOM helpers ---------- */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[c]));
+
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+// \u2060 keeps the minus sign and the amount on one line.
+/** cents → "$12.34" using the selected currency symbol */
+function money(c) {
+  if (c === null || c === undefined) return '—';
+  return (c < 0 ? '−\u2060' : '') + state.currency + (Math.abs(c) / 100).toFixed(2);
+}
+/** signed variance → "+$1.00" */
+function variance(c) {
+  if (c === null || c === undefined) return '—';
+  return (c > 0 ? '+' : c < 0 ? '−\u2060' : '') + state.currency + (Math.abs(c) / 100).toFixed(2);
+}
+
+/** Set text only when it changed, so live regions are not read out on every keystroke. */
+function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
+
+/** Switch between the start screen and the bill, and put the keyboard where the next step is. */
+function showBill(on) {
+  const view = on ? 'bill' : 'start';
+  if (document.body.dataset.view === view) return;
+  document.body.dataset.view = view;
+  (on ? $('verdict') : $('dropZone')).focus({ preventScroll: true });
+  scrollTo(0, 0);
+}
+
+/* ---------- Toasts ---------- */
+function toast(msg, type = 'info') {
+  for (const old of $('toasts').children) if (old.dataset.msg === msg) old.remove();
+  const el = document.createElement('div');
+  el.className = 'toast' + (type === 'error' ? ' toast-error' : '');
+  el.dataset.msg = msg;
+  const text = document.createElement('span');
+  text.textContent = msg;
+  el.append(text);
+  $('toasts').appendChild(el);
+  if (type === 'error' || type === 'warn') {                  // problems stay until they are dismissed
+    const close = document.createElement('button');
+    close.className = 'icon-btn';
+    close.setAttribute('aria-label', 'Dismiss message');
+    close.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    close.addEventListener('click', () => {
+      el.remove();
+      ($('toasts').querySelector('button') || $(document.body.dataset.view === 'bill' ? 'newBillBtn' : 'dropZone')).focus({ preventScroll: true });
+    });
+    el.append(close);
+    return;
+  }
+  setTimeout(() => el.remove(), 3800);
+}
+
+/* ══════════════════ RENDERING ══════════════════ */
+
+const BADGE_MARKS = {
+  ok: ['Matches', '<path d="m5 12.5 4.5 4.5L19 7.5"/>'],
+  fail: ['Does not match', '<path d="M6 6l12 12M18 6 6 18"/>'],
+  warn: ['Needs a look', '<path d="M12 5v9M12 19h.01"/>'],
+  na: ['Not checked', '<path d="M7 12h10"/>'],
+  info: ['Information', '<path d="M12 11v8M12 5h.01"/>'],
+};
+const badgeMark = (kind) => '<svg role="img" aria-label="' + BADGE_MARKS[kind][0] + '" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + BADGE_MARKS[kind][1] + '</svg>';
+
+const setBadge = (el, kind) => { el.className = kind ? 'badge badge-' + kind : ''; el.innerHTML = kind ? badgeMark(kind) : ''; };
+
+function renderItems() {
+  $('itemsBody').innerHTML = state.items.map((it, i) => `
+    <tr data-row="${i}">
+      <td class="tick"><span data-badge></span></td>
+      <td class="item"><input class="cell" data-f="desc" value="${esc(it.desc)}" aria-label="Item ${i + 1}" /></td>
+      <td class="qty" data-label="Qty"><input class="cell cell-num" data-f="qty" value="${esc(it.qty)}" inputmode="decimal" aria-label="Quantity" /></td>
+      <td class="unit" data-label="Price"><input class="cell cell-num" data-f="unit" value="${esc(it.unit)}" inputmode="decimal" aria-label="Price each" /></td>
+      <td class="amount" data-label="Amount">
+        <input class="cell cell-num" data-f="total" value="${esc(it.total)}" inputmode="decimal" aria-label="Amount" aria-describedby="cmp-${i}" />
+        <p data-cmp id="cmp-${i}" class="note" hidden></p>
+      </td>
+      <td class="del">
+        <button data-del class="icon-btn" aria-label="Delete line ${i + 1}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6"/></svg>
+        </button>
+      </td>
+    </tr>`).join('') || '<tr class="empty"><td class="tick"></td><td colspan="5">No lines yet. Add them by hand below.</td></tr>';
+  renderAudit();
+}
+
+/** Fill the five summary inputs from state (used after parse / sample / clear). */
+function renderSummaryInputs() {
+  for (const f of ['subtotal', 'tax', 'discount', 'tip', 'other', 'grandTotal']) {
+    const el = document.querySelector(`#summaryCard [data-f="${f}"]`);
+    if (el) el.value = state.summary[f];
+  }
+}
+
+/* --- Audit checklist card builder --- */
+function checkCard(kind, title, formula, linesHtml) {
+  return `<div class="check"><span class="badge badge-${kind}">${badgeMark(kind)}</span>
+    <div><p><b>${title}</b> <span class="text-soft">${formula}</span></p>${linesHtml}</div></div>`;
+}
+
+/** Everything wrong with the bill as plain sentences; `go` is the field to fix. */
+function findProblems(a) {
+  const list = [];
+  a.rows.forEach((r, i) => {
+    if (r.ok !== false) return;
+    const it = state.items[i];
+    list.push({ go: `#itemsBody tr[data-row="${i}"] [data-f="total"]`, name: it.desc || 'Line ' + (i + 1),
+      text: it.qty + ' × ' + it.unit + ' is ' + money(r.expectedC) + ', but the bill says ' + money(r.totalC) });
+  });
+  const s = a.subtotalCheck, g = a.grandCheck;
+  if (s && !s.ok) list.push({ go: '#sum-subtotal', name: 'Subtotal', text: 'The lines add up to ' + money(s.expectedC) + ', but the bill says ' + money(s.printedC) });
+  if (g && !g.ok) list.push({ go: '#sum-grandTotal', name: 'Total', text: 'It should be ' + money(g.expectedC) + ', but the bill says ' + money(g.printedC) });
+  return list;
+}
+const MAX_PROBLEMS = 4;             // the rest are marked in the ledger
+
+function renderAudit() {
+  const a = auditBill(state.items, state.summary, Math.round(state.tolerance * 100), state.poorScan);
+  const problems = findProblems(a);
+
+  /* ---- The answer ---- */
+  let title = 'Nothing to check yet', detail = 'Fill in the lines and totals below and they are checked as you type.';
+  if (a.verdict === 'match' || a.verdict === 'unsure') {
+    const skipped = a.rows.length - a.checkedRows.length;
+    title = !a.grandCheck ? 'No total to check yet'
+      : state.poorScan ? 'The numbers add up, but the scan was hard to read' : 'The numbers add up';
+    detail = 'Checked ' + new Intl.ListFormat('en').format([a.checkedRows.length && plural(a.checkedRows.length, 'line'), a.subtotalCheck && 'the subtotal', a.grandCheck && 'the total']
+      .filter(Boolean)) + '. ' +
+      (skipped ? plural(skipped, 'line') + ' could not be checked because a number is missing. ' : '') +
+      (a.grandCheck ? '' : 'No total was found, so enter it below to check it. ') +
+      (state.rawText ? 'Scans can be misread, so compare these amounts with your bill.' : '');
+  } else if (a.verdict === 'check-tax') {
+    title = 'Check the tax';
+    detail = 'The total only adds up if the tax (' + money(safeCents(state.summary.tax)) +
+      ') is already included in the prices. Your bill should say so, for example “incl. VAT”. If not, the tax was left out of the total.';
+  } else if (a.verdict === 'mismatch') {
+    title = state.poorScan ? 'What was read doesn’t add up' : 'This bill doesn’t add up';
+    detail = plural(problems.length, 'problem') + ' found.' + (state.rawText ? ' Check the scan was read correctly before you query the bill.' : '');
+  }
+  $('band').dataset.tone = { match: 'good', mismatch: state.poorScan ? 'wait' : 'bad' }[a.verdict] || 'wait';
+  setText($('ledgerTitle'), state.rawText ? 'What was read' : 'Lines and totals');
+  $('rawDetails').hidden = !state.rawText;
+  setText($('bannerTitle'), title);
+  setText($('bannerDetail'), detail);
+  $('problems').innerHTML = problems.slice(0, MAX_PROBLEMS).map((p) =>
+    `<li><button data-go="${esc(p.go)}"><b>${esc(p.name)}:</b> <span>${esc(p.text)}</span></button></li>`).join('') +
+    (problems.length > MAX_PROBLEMS ? '<li><p>and ' + (problems.length - MAX_PROBLEMS) + ' more, marked in red below</p></li>' : '');
+
+  /* ---- Marks on each line ---- */
+  document.querySelectorAll('#itemsBody tr[data-row]').forEach((tr) => {
+    const r = a.rows[+tr.dataset.row];
+    const fail = r.ok === false;
+    setBadge(tr.querySelector('[data-badge]'), r.ok ? 'ok' : fail ? 'fail' : 'na');
+    const note = tr.querySelector('[data-cmp]');
+    note.hidden = !fail;
+    note.textContent = fail ? 'should be ' + money(r.expectedC) : '';
+    tr.querySelector('[data-f="total"]').setAttribute('aria-invalid', fail);
+  });
+
+  /* ---- Marks on the totals ---- */
+  const mark = (field, kind, text) => {
+    setBadge($('tick-' + field), kind);
+    const h = $('hint-' + field);
+    h.textContent = text;
+    h.className = kind === 'fail' ? 'note' : 'hint';
+    $('sum-' + field).setAttribute('aria-invalid', kind === 'fail');
+  };
+  const s = a.subtotalCheck, g = a.grandCheck;
+  mark('subtotal', s ? (s.ok ? 'ok' : 'fail') : '', s ? (s.ok ? '' : 'lines add up to ' + money(s.expectedC))
+    : a.itemsSumC ? 'Not found. Lines add up to ' + money(a.itemsSumC) : '');
+  mark('tax', a.taxIncluded ? 'warn' : '', a.taxIncluded ? 'Not added: the total only matches without it' : 'GST, CGST, SGST or VAT');
+  mark('grandTotal', g ? (a.taxIncluded ? 'warn' : g.ok ? 'ok' : 'fail') : '', g ? (g.ok ? '' : 'should be ' + money(g.expectedC))
+    : a.hasData ? 'Not found. Enter it to check it' : '');
+
+  $('auditList').innerHTML = buildChecklist(a);
+}
+$('problems').addEventListener('click', (e) => {
+  const go = e.target.closest('[data-go]');
+  if (!go) return;
+  const field = document.querySelector(go.dataset.go);
+  field.focus({ preventScroll: true });
+  field.scrollIntoView({ block: 'center' });
+});
+
+/** helpers used by the grand-total hint text */
+function safeCents(s) { const v = parseMoney(s); return isFinite(v) ? toCents(v) : 0; }
+/** "subtotal $10.00 + tax $1.00 − discount $2.00": the parts behind the computed total. */
+function grandFormula(a) {
+  const s = state.summary, other = safeCents(s.other);
+  const part = (label, c) => c ? (c < 0 ? ' − ' : ' + ') + label + ' ' + money(Math.abs(c)) : '';
+  return (a.subtotalCheck ? 'subtotal ' + money(a.subtotalCheck.printedC) : 'lines ' + money(a.itemsSumC)) +
+    (a.taxIncluded ? '' : part('tax', safeCents(s.tax))) + part('tip', safeCents(s.tip)) +
+    part('other', other) + part('discount', -Math.abs(safeCents(s.discount))) +
+    (a.taxIncluded ? ' (tax ' + money(safeCents(s.tax)) + ' assumed included)' : '');
+}
+
+function buildChecklist(a) {
+  let html = '';
+
+  // 1) Line items
+  if (a.checkedRows.length === 0 && a.rows.length === 0) {
+    html += checkCard('na', 'Lines', 'Qty × Price = Amount', '<p>No line items yet.</p>');
+  } else if (a.checkedRows.length === 0) {
+    html += checkCard('na', 'Lines', 'Qty × Price = Amount',
+      '<p>' + plural(a.rows.length, 'row') + ' not checked because a number is missing.</p>');
+  } else if (a.failingRows.length) {
+    const lines = a.failingRows.map((r) =>
+      '<p><b>' + esc(r.desc || 'Row') + '</b>: the bill says <b class="font-mono">' +
+      money(r.totalC) + '</b>, should be <b class="font-mono">' + money(r.expectedC) +
+      '</b> (difference <b class="font-mono">' + variance(r.varianceC) + '</b>)</p>').join('');
+    html += checkCard('fail', 'Lines', 'Qty × Price = Amount', lines);
+  } else {
+    html += checkCard('ok', 'Lines', 'Qty × Price = Amount',
+      '<p>' + plural(a.checkedRows.length, 'row') + ' correct within ' + state.tolerance.toFixed(2) + '.</p>');
+  }
+
+  // 2) Subtotal
+  if (a.subtotalCheck) {
+    const c = a.subtotalCheck;
+    html += checkCard(c.ok ? 'ok' : 'fail', 'Subtotal', 'All amounts added together',
+      '<p>The lines add up to <b class="font-mono">' + money(c.expectedC) + '</b>. The bill says <b class="font-mono">' +
+      money(c.printedC) + '</b>. Difference <b class="font-mono">' + variance(c.varianceC) + '</b></p>');
+  } else {
+    html += checkCard('na', 'Subtotal', 'All amounts added together',
+      '<p>No subtotal was found on the bill.</p>');
+  }
+
+  // 3) Grand total
+  if (a.grandCheck) {
+    const c = a.grandCheck;
+    html += checkCard(a.taxIncluded ? 'warn' : c.ok ? 'ok' : 'fail', 'Total', 'Subtotal − discount + tax + other charges + tip',
+      '<p>' + grandFormula(a) + ' = <b class="font-mono">' + money(c.expectedC) + '</b>. The bill says <b class="font-mono">' +
+      money(c.printedC) + '</b>. Difference <b class="font-mono">' + variance(c.varianceC) + '</b></p>');
+  } else {
+    html += checkCard('na', 'Total', 'Subtotal − discount + tax + other charges + tip',
+      '<p>No total found. By our sums it would be <b class="font-mono">' +
+      money(a.computedGrandC) + '</b>.</p>');
+  }
+
+  // 4) Info card
+  html += checkCard('info', 'Rounding', '',
+    '<p>Gaps of up to ' + state.tolerance.toFixed(2) + ' are ignored. Amounts are compared in whole cents.</p>');
+
+  return html;
+}
+
+function renderAll() {
+  renderItems();
+  renderSummaryInputs();
+  renderAudit();
+}
+
+/* ══════════════════ ZOOM ══════════════════ */
+function applyZoom() {
+  const z = state.zoom;
+  $('previewContent').style.width = z * 100 + '%';        // images and PDF pages fill this width
+  $('previewContent').style.setProperty('--zoom', z);     // the text-based sample receipt scales by this
+  $('zoomLabel').textContent = Math.round(z * 100) + '%';
+}
+$('zoomIn').addEventListener('click', () => { state.zoom = Math.min(4, state.zoom * 1.25); applyZoom(); });
+$('zoomOut').addEventListener('click', () => { state.zoom = Math.max(0.3, state.zoom / 1.25); applyZoom(); });
+$('zoomReset').addEventListener('click', () => { state.zoom = 1; applyZoom(); });
+
+/* ══════════════════ PARSER → STATE PIPELINE ══════════════════ */
+
+/** A poor scan only matters if numbers were taken from it; a bill typed in after a failed scan is fine. */
+function isPoor(parsed, confidence) {
+  return confidence < settings.threshold && (parsed.items.length > 0 || Object.values(parsed.summary).some(Boolean));
+}
+
+/** Put parsed receipt data into state and refresh the whole UI. */
+function applyParsed(rawText, confidence = 100) {
+  const { items, summary } = parseReceipt(rawText);
+  state.rawText = rawText;
+  state.items = items;
+  state.summary = summary;
+  state.poorScan = isPoor({ items, summary }, confidence);
+  dirty = false;
+  $('rawTextPre').textContent = rawText || 'The scan found no text.';
+  renderAll();
+}
+
+/** Ask before throwing away hand edits. */
+function okToDiscard() { return !dirty || confirm('This replaces the bill you edited by hand. Discard your edits?'); }
+
+function resetData() {
+  dirty = false;
+  state.items = [];
+  state.summary = { subtotal: '', tax: '', discount: '', tip: '', other: '', grandTotal: '' };
+  state.rawText = '';
+  state.poorScan = false;
+  state.lastSource = null;
+  state.lastResult = null;
+  renderEngineBadge();
+  $('rawTextPre').textContent = 'Nothing scanned yet.';
+  setSelecting(false);
+  $('previewContent').replaceChildren();
+  renderAll();
+}
+
+/* ══════════════════ OCR PIPELINE ══════════════════ */
+
+const PROG_LABELS = {
+  'loading tesseract core': 'Loading the reader',
+  'initializing tesseract': 'Starting the reader',
+  'loading language traineddata': 'Loading the reader',
+  'initializing api': 'Starting the reader',
+  'recognizing text': 'Reading your bill',
+};
+
+function setProg(label, pct) {
+  $('progStatus').textContent = label;
+  const p = Math.max(0, Math.min(100, Math.round(pct)));
+  $('progBar').style.width = p + '%';
+  $('progPct').textContent = p + '%';
+  $('progTrack').setAttribute('aria-valuenow', p);
+  setText($('progAnnounce'), label);
+}
+
+function showProgress(on) {
+  $('progressPanel').hidden = !on;
+  $('answer').hidden = on;
+  if (on) { $('band').dataset.tone = 'wait'; setSelecting(false); }
+  if (on) $('toasts').replaceChildren();                      // messages about the previous file
+  else $('progAnnounce').textContent = '';
+  // One run at a time: a second one would overwrite the first one's results.
+  for (const id of ['newBillBtn', 'clearBtn', 'retryOcrSpaceBtn', 'selectBtn', 'fileInput']) $(id).disabled = on;
+  $('itemsBody').closest('section').inert = on;               // edits made during a run would be overwritten
+}
+
+/** Draw an image or PDF page, or just a box of it, into a canvas at a size that suits OCR. */
+function imageToOcrCanvas(img, box = { x: 0, y: 0, w: 1, h: 1 }) {
+  const fullW = img.naturalWidth || img.width, fullH = img.naturalHeight || img.height;
+  const w = fullW * box.w, h = fullH * box.h;
+  const s = ocrScale(Math.max(fullW, fullH), w, h, MAX_IMG_SIDE);
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * s));
+  c.height = Math.max(1, Math.round(h * s));
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = '#ffffff';                                  // transparent PNGs would turn black as JPEG
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(img, fullW * box.x, fullH * box.y, w, h, 0, 0, c.width, c.height);
+  return c;
+}
+
+/* ══════════════════ READ ONLY PART OF THE BILL ══════════════════ */
+
+let area = null;                // {x, y, w, h} on the page that holds #areaBox
+const areaBox = document.createElement('div');
+areaBox.id = 'areaBox';
+areaBox.tabIndex = 0;
+areaBox.setAttribute('role', 'group');
+areaBox.setAttribute('aria-label', 'Part to read. Arrow keys move it, Shift and arrow keys resize it.');
+
+/** Each image or PDF page gets a wrapper that the box is placed in. */
+function addPage(el) {
+  const page = document.createElement('div');
+  page.className = 'page';
+  page.append(el);
+  $('previewContent').append(page);
+}
+
+function setArea(page, box) {
+  area = box;
+  if (areaBox.parentElement !== page) page.append(areaBox);
+  for (const [prop, v] of [['left', box.x], ['top', box.y], ['width', box.w], ['height', box.h]]) areaBox.style[prop] = v * 100 + '%';
+}
+
+function setSelecting(on) {
+  $('selectBtn').hidden = on;
+  $('selectTools').hidden = !on;
+  $('previewContent').classList.toggle('selecting', on);
+  if (!on) { areaBox.remove(); return; }
+  // Start with a box on the page in view, so it also works without dragging. About one line high: more would add lines twice.
+  const top = $('previewScroll').getBoundingClientRect().top;
+  const pages = [...document.querySelectorAll('.page')];
+  setArea(pages.find((p) => p.getBoundingClientRect().bottom > top + 40) || pages[0], { x: 0.05, y: 0.4, w: 0.9, h: 0.08 });
+  areaBox.focus();
+}
+$('selectBtn').addEventListener('click', () => setSelecting(true));
+$('selectCancel').addEventListener('click', () => { setSelecting(false); $('selectBtn').focus(); });
+
+$('previewContent').addEventListener('pointerdown', (e) => {
+  const page = e.target.closest('.page');
+  if (!page || !e.isPrimary || e.button || $('selectTools').hidden) return;
+  e.preventDefault();
+  const at = (ev) => { const r = page.getBoundingClientRect(); return { x: (ev.clientX - r.left) / r.width, y: (ev.clientY - r.top) / r.height }; };
+  const from = at(e);
+  const move = (ev) => {
+    const box = dragBox(from, at(ev));
+    if (box.w >= MIN_AREA && box.h >= MIN_AREA) setArea(page, box);
+  };
+  const stop = new AbortController();
+  document.addEventListener('pointermove', move, { signal: stop.signal });
+  for (const end of ['pointerup', 'pointercancel']) document.addEventListener(end, () => stop.abort(), { signal: stop.signal });
+});
+areaBox.addEventListener('keydown', (e) => {
+  const step = { ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02] }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  setArea(areaBox.parentElement, nudgeBox(area, ...step, e.shiftKey));
+  areaBox.scrollIntoView({ block: 'nearest' });
+});
+
+$('readAreaBtn').addEventListener('click', () => {
+  const canvas = imageToOcrCanvas(areaBox.parentElement.firstChild, area);     // cut from the original, so small print stays sharp
+  $('verdict').focus();
+  runJob(() => runOcrPipeline({ canvases: [canvas], fileName: state.fileName, part: true }), addResult);
+});
+
+function addResult(result) {
+  const before = state.items.length, part = parseReceipt(result.text);
+  const totals = Object.keys(state.summary).filter((f) => state.summary[f] === '' && part.summary[f] !== '').length;
+  if (!part.items.length && !totals) throw new Error('Nothing new was found in that part. Try marking a bit more.');
+  Object.assign(state, addPart(state, part));
+  state.poorScan = state.poorScan || isPoor(part, result.confidence);
+  state.lastResult = state.lastResult || result;
+  state.rawText += '\n' + result.text;
+  $('rawTextPre').textContent = state.rawText;
+  dirty = true;                                               // ask before a new scan throws these away
+  renderAll();
+  toast('Added ' + [part.items.length && plural(part.items.length, 'line'), totals && plural(totals, 'total')].filter(Boolean).join(' and ') + '.' +
+    (result.declined ? ' This part was hard to read, so check the amounts.' : ''), result.declined ? 'warn' : 'info');
+  const row = document.querySelector(`#itemsBody tr[data-row="${before}"]`);
+  if (row) row.scrollIntoView({ block: 'center' });
+}
+
+/* ══════════════════ OCR SETTINGS (persisted in localStorage) ══════════════════ */
+
+const LS_KEY = 'billHawk.settings.v1';
+const settings = Object.assign({ apiKey: 'helloworld', threshold: 65 }, loadSavedSettings());
+function loadSavedSettings() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {}; }
+  catch (e) { return {}; }                                  // private mode / sandboxed storage
+}
+function saveSettings() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ }
+}
+
+$('settingsToggle').addEventListener('click', () => {
+  const open = !($('settingsPanel').hidden = !$('settingsPanel').hidden);
+  $('settingsToggle').setAttribute('aria-expanded', open);
+});
+$('apiKeyInput').value = settings.apiKey;
+$('fallbackThreshold').value = settings.threshold;
+$('apiKeyInput').addEventListener('input', (e) => { settings.apiKey = e.target.value.trim(); saveSettings(); });
+$('fallbackThreshold').addEventListener('input', (e) => {
+  let v = parseInt(e.target.value, 10);
+  if (!isFinite(v)) v = 65;
+  settings.threshold = Math.max(0, Math.min(100, v));
+  saveSettings();
+});
+$('apiKeyEye').addEventListener('click', () => {
+  const inp = $('apiKeyInput');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  $('apiKeyEye').textContent = show ? 'Hide' : 'Show';
+  $('apiKeyEye').setAttribute('aria-pressed', show);
+});
+
+/* ══════════════════ WHERE THE NUMBERS CAME FROM ══════════════════ */
+
+function renderEngineBadge() {
+  const r = state.lastResult;
+  $('ocrMetaRow').hidden = !r && !state.lastSource;
+  $('engineBadge').textContent = !r ? 'This bill was not read.'
+    : missingNote(r) ? missingNote(r)
+    : !r.confidence ? 'No text was found on this bill.'
+    : r.engine === 'ocrspace' ? 'Read by OCR.space, about ' + r.confidence + '% sure.' +
+        (r.viaFallback ? ' The first reading on this device was ' + r.localConfidence + '% sure.' : '')
+    : 'Read on this device, ' + r.confidence + '% sure.' + (r.declined ? ' Check every amount against the bill.' : '');
+  $('retryOcrSpaceBtn').hidden = !state.lastSource;
+}
+
+/* ══════════════════ HYBRID OCR PIPELINE ══════════════════
+   Step 1: local Tesseract.js (private, on-device).
+   Step 2: OCR.space fallback, only after the user agrees (POST FormData, isTable=true,
+           OCREngine=2) when confidence < threshold, text is blank/too
+           short (< 15 chars), or zero line items/prices could be parsed.
+   Images over ~1 MB are re-compressed on canvas before hitting the
+   OCR.space free tier; a failed/rate-limited fallback keeps the local
+   result instead of erroring out. ══════════════════ */
+
+const OCR_SPACE_ENDPOINT = 'https://api.ocr.space/parse/image';  // OCR.space REST endpoint
+const OCR_SPACE_TIMEOUT_MS = 30000;                            // don't let a slow cloud stall the UI
+
+/**
+ * Flatten a canvas to a JPEG under ~1 MB (OCR.space free-tier limit):
+ * progressively shrink dimensions and quality instead of failing.
+ */
+async function canvasToJpegBlob(canvas, maxBytes = 950 * 1024) {
+  let scale = 1, quality = 0.85, blob = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    let c = canvas;
+    if (scale < 1) {
+      c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(canvas.width * scale));
+      c.height = Math.max(1, Math.round(canvas.height * scale));
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(canvas, 0, 0, c.width, c.height);
+    }
+    blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', quality));
+    if (blob && blob.size <= maxBytes) return blob;
+    scale *= 0.8;
+    quality = Math.max(0.5, quality - 0.12);
+  }
+  return blob;
+}
+
+/** Step 1 — local Tesseract OCR over the prepared source. */
+async function ocrLocal(source) {
+  const signal = pipelineAbort.signal;                        // this run's signal, even if a new run starts
+  setProg('Loading the reader', 5);
+  await loadScript(TESSERACT_URL);
+  if (signal.aborted) throw new Error('cancelled');
+  const worker = await Tesseract.createWorker('eng', 1, { logger: onTesseractProgress });
+  try {
+    if (signal.aborted) throw new Error('cancelled');
+    signal.addEventListener('abort', () => worker.terminate(), { once: true });
+    await worker.setParameters({ preserve_interword_spaces: '1' });
+    const pages = [], count = source.canvases.length;
+    let conf = null;
+    for (let i = 0; i < count; i++) {
+      pageBase = 0.15 + (i / count) * 0.85;                   // overall progress window
+      pageSpan = 0.85 / count;
+      const { data } = await worker.recognize(source.canvases[i]);
+      pages.push(data.text);
+      if (!data.text.trim()) continue;                        // a blank page says nothing about quality
+      conf = conf === null ? data.confidence : Math.min(conf, data.confidence);
+    }
+    return { pages, text: joinPages(pages), confidence: conf === null ? 0 : conf };
+  } finally {
+    try { await worker.terminate(); } catch (e) { /* already killed */ }
+  }
+}
+
+/** Tesseract logger → progress bar (pageBase/pageSpan give multi-page windows). */
+function onTesseractProgress(m) {
+  if (abortFlag) return;
+  // Only recognition moves the bar; each loading stage reports its own 0–100%.
+  setProg(PROG_LABELS[m.status] || m.status || 'Working…',
+    m.status === 'recognizing text' ? (pageBase + m.progress * pageSpan) * 100 : 15);
+}
+
+/** One POST to OCR.space (/parse/image). Throws readable errors on failure. */
+async function ocrSpaceBlob(blob, fileName) {
+  const fd = new FormData();
+  fd.append('apikey', settings.apiKey);
+  fd.append('file', blob, fileName);
+  fd.append('language', 'eng');
+  fd.append('isTable', 'true');                               // better for receipts & tables
+  fd.append('OCREngine', '2');
+  fd.append('scale', 'true');
+  // Fetch with a hard timeout (30 s) that also honours the Cancel button:
+  // a private controller is aborted by the timer or by the outer signal.
+  const ctrl = new AbortController();
+  const onOuterAbort = () => ctrl.abort();
+  if (pipelineAbort) {
+    if (pipelineAbort.signal.aborted) ctrl.abort();
+    else pipelineAbort.signal.addEventListener('abort', onOuterAbort, { once: true });
+  }
+  const timer = setTimeout(() => ctrl.abort(), OCR_SPACE_TIMEOUT_MS);
+  let resp;
+  try {
+    resp = await fetch(OCR_SPACE_ENDPOINT, { method: 'POST', body: fd, signal: ctrl.signal });
+  } catch (e) {
+    if (e && e.name === 'AbortError') {
+      throw new Error(abortFlag ? 'cancelled' : 'request timed out after ' + Math.round(OCR_SPACE_TIMEOUT_MS / 1000) + ' s');
+    }
+    throw e;                                              // network/CORS failure, surfaced as-is
+  } finally {
+    clearTimeout(timer);
+    if (pipelineAbort) pipelineAbort.signal.removeEventListener('abort', onOuterAbort);
+  }
+  if (!resp.ok) {
+    const why = { 403: 'OCR.space rate limit reached or API key rejected — wait, or add your own key in OCR Settings',
+      429: 'OCR.space rate limit reached — wait a few minutes, or add your own key in OCR Settings',
+      413: 'file too large' }[resp.status];
+    throw new Error((why ? why + ' ' : '') + '(HTTP ' + resp.status + ')');
+  }
+  let j;
+  try { j = await resp.json(); } catch (e) { throw new Error('unexpected non-JSON response'); }
+  if (j.IsErroredOnProcessing || (typeof j.OCRExitCode === 'number' && j.OCRExitCode !== 1)) {
+    const msg = Array.isArray(j.ErrorMessage) ? j.ErrorMessage.join('; ')
+      : (typeof j.ErrorMessage === 'string' && j.ErrorMessage) ? j.ErrorMessage
+      : ('exit code ' + j.OCRExitCode);
+    throw new Error(msg);
+  }
+  const text = (j.ParsedResults || []).map((r) => r.ParsedText || '').join('\n')
+    .replace(/^\[Note: the 'helloworld' demo key[^\]]*\]\s*/gm, '');   // notice the API adds for the test key
+  return { text, confidence: estimateConfidence(text) };
+}
+
+/** Step 2 — cloud OCR.space pass, one request per page. */
+function ocrSpace(source) {
+  const count = source.canvases.length;
+  return readPages(count, async (i) => {
+    if (abortFlag) throw new Error('cancelled');
+    if (i) setProg('Reading page ' + (i + 1) + ' of ' + count + ' with OCR.space', (i / count) * 100);
+    return ocrSpaceBlob(await canvasToJpegBlob(source.canvases[i]), (source.fileName || 'receipt') + '-p' + (i + 1) + '.jpg');
+  }, source.localPages);
+}
+
+const FALLBACK_MESSAGES = {
+  'local-failed': 'This device could not read the bill.',
+  'low-confidence': 'This bill was hard to read, so some numbers may be wrong.',
+  blank: 'Almost no text was found on this bill.',
+  'no-items': 'No prices were found on this bill.',
+};
+
+/** Orchestrates local OCR + the OCR.space fallback, which needs the user's OK for each file. */
+async function runOcrPipeline(source) {
+  // -- Step 1: local, private Tesseract OCR --------------------------------
+  setProg('Reading your bill', 3);
+  // A terminated Tesseract worker never settles its promise, so Cancel has to win a race.
+  const cancelled = new Promise((_, rej) =>
+    pipelineAbort.signal.addEventListener('abort', () => rej(new Error('cancelled')), { once: true }));
+  let local, localError = null;
+  try {
+    local = await Promise.race([ocrLocal(source), cancelled]);
+  } catch (err) {
+    if (abortFlag) throw err;
+    console.error(err);
+    localError = err;                                         // e.g. engine download blocked → try the cloud
+    local = { pages: [], text: '', confidence: 0 };
+  }
+  if (abortFlag) throw new Error('cancelled');
+  const localConf = Math.round(local.confidence || 0);
+  source.localPages = local.pages;                            // stand-ins for pages the cloud cannot read
+
+  // Decide whether a cloud fallback is warranted.
+  const parsed = parseReceipt(local.text);
+  const reason = localError ? 'local-failed' : shouldFallback({
+    minLength: source.part ? 1 : 15,                         // a selected part can be one short line
+    text: local.text,
+    confidence: local.confidence,
+    itemsCount: (parsed.guessed ? 0 : parsed.items.length) +
+      (source.part ? Object.values(parsed.summary).filter(Boolean).length : 0),   // marking just the total is fine
+    threshold: settings.threshold,
+  });
+
+  const localResult = { engine: 'local', text: local.text, confidence: localConf, viaFallback: false };
+  // When the engine never ran there is no result to keep, so show why instead of "complete — 0 items".
+  const keepLocal = (extra) => { if (localError) throw localError; return { ...localResult, ...extra }; };
+  if (!reason) return localResult;
+
+  // No API key → cannot fall back; surface a hint and keep the local result.
+  if (!settings.apiKey) {
+    toast(FALLBACK_MESSAGES[reason] + ' For a second try, add an OCR.space key in Settings.', 'warn');
+    return keepLocal();
+  }
+
+  // Bills hold private data: never upload one without asking.
+  if (!confirm(FALLBACK_MESSAGES[reason] + '\n\n' +
+      'Send ' + (source.part ? 'the selected part of ' : '') + '"' + source.fileName + '" to OCR.space for a second reading? It is a third-party online service, so the bill leaves this device.\n\n' +
+      (localError ? 'Cancel stops here; nothing is sent.' : 'Cancel keeps the result read on this device.'))) {
+    return keepLocal({ declined: true });
+  }
+
+  // -- Step 2: OCR.space fallback (Engine 2, isTable) -----------------------
+  setProg('Reading again with OCR.space', 40);
+  try {
+    const cloud = await ocrSpace(source);
+    if (abortFlag) throw new Error('cancelled');
+    if (parsed.items.length && !parseReceipt(cloud.text).items.length) {
+      throw new Error('no line items in the cloud result');   // don't swap a usable result for a worse one
+    }
+    return {
+      engine: 'ocrspace',
+      text: cloud.text,
+      confidence: cloud.confidence,
+      missing: cloud.missing,
+      viaFallback: true,
+      localConfidence: localConf,
+      fallbackReason: reason,
+    };
+  } catch (err) {
+    if (abortFlag) throw new Error('cancelled');
+    const m = String((err && err.message) || err);
+    const isRate = /rate limit/i.test(m);
+    toast((isRate ? '' : 'OCR.space could not read it: ') + m + (localError ? '' : '. Showing the first reading instead.'), isRate ? 'warn' : 'error');
+    return keepLocal();
+  }
+}
+
+/** "page 3" / "pages 3, 4" that OCR.space could not read. */
+function missingNote(r) {
+  return !r.missing || !r.missing.length ? ''
+    : 'page' + (r.missing.length > 1 ? 's ' : ' ') + r.missing.join(', ') + ' could not be read by OCR.space — check against the preview';
+}
+
+function showResult(result) {
+  state.lastResult = result;
+  applyParsed(result.text, result.confidence);
+  const missing = missingNote(result);
+  if (missing) toast(missing + '.', 'warn');
+  else if (!state.items.length) toast('No lines could be read. Try a clearer photo, or add the lines by hand.', 'warn');
+}
+
+/**
+ * Run one OCR job, work() → result, with the shared steps around it:
+ * progress panel, cancel, show the result, errors, cleanup.
+ */
+async function runJob(work, show = showResult) {
+  showProgress(true);
+  abortFlag = false;
+  pipelineAbort = new AbortController();
+  try {
+    const result = await work();
+    if (abortFlag) throw new Error('cancelled');
+    showProgress(false);                                      // unlock the panel first, or screen readers miss the verdict
+    show(result);
+  } catch (err) {
+    if (abortFlag) toast('Cancelled.', 'info');
+    else { console.error(err); toast((show === addResult ? '' : 'This bill could not be read. ') + ((err && err.message) || err), 'error'); }
+  } finally {
+    pipelineAbort = null;
+    showProgress(false);
+    renderEngineBadge();
+    renderAudit();
+    if (!state.lastSource) showBill(false);                   // the file never opened, so there is nothing to show
+  }
+}
+$('progCancel').addEventListener('click', () => { abortFlag = true; if (pipelineAbort) pipelineAbort.abort(); });
+
+/**
+ * Main entry: handle an uploaded file (image or PDF).
+ * 1. render the preview  2. run the hybrid OCR pipeline  3. parse + audit.
+ */
+async function handleFile(file) {
+  if (!file) return;
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  const isImg = /^image\//.test(file.type);
+  if (!isPdf && !isImg) {
+    toast('That file type does not work here. Use a PNG, JPG, WEBP or PDF.', 'error');
+    return;
+  }
+
+  if (!okToDiscard()) return;
+  resetData();
+  state.fileName = file.name;
+  $('previewName').textContent = $('previewName').title = file.name;
+  $('previewMeta').textContent = '';
+  showBill(true);
+  await runJob(async () => {
+    setProg('Opening your bill', 2);
+    const canvases = [];          // one per page; an image is a one-page document
+    if (isPdf) {
+      /* ---- PDF: render every page to <canvas> (preview + OCR source) ---- */
+      const buf = await file.arrayBuffer();
+      await loadScript(PDFJS_URL + 'pdf.min.js');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_URL + 'pdf.worker.min.js';
+      // isEvalSupported: false closes CVE-2024-4367 (a crafted PDF could run code in this page).
+      const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
+      const pages = Math.min(pdf.numPages, MAX_PDF_PAGES);
+      for (let p = 1; p <= pages; p++) {
+        if (abortFlag) throw new Error('cancelled');
+        setProg('Opening page ' + p + ' of ' + pages, ((p - 1) / pages) * 15);
+        const page = await pdf.getPage(p);
+        const base = page.getViewport({ scale: 1 });
+        const scale = Math.min(4, MAX_IMG_SIDE / base.width);   // A4 ≈ 240 dpi, which Tesseract needs
+        const vp = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(vp.width);
+        canvas.height = Math.floor(vp.height);
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        addPage(canvas);
+        canvases.push(canvas);
+      }
+      if (pdf.numPages > pages) {
+        toast('This PDF has ' + pdf.numPages + ' pages. Only the first ' + pages + ' were read.', 'warn');
+      }
+      $('previewMeta').textContent = plural(pages, 'page');
+    } else {
+      /* ---- Image: preview the original, OCR a downscaled canvas ---- */
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      await new Promise((res, rej) => {
+        img.onload = res;
+        img.onerror = () => rej(new Error('The image file is damaged or not really an image.'));
+        img.src = url;
+      });
+      img.alt = 'Your bill';
+      img.draggable = false;                                  // dragging selects an area instead
+      addPage(img);
+      canvases.push(imageToOcrCanvas(img));
+      URL.revokeObjectURL(url);
+    }
+    state.lastSource = { canvases, fileName: file.name };
+    return runOcrPipeline(state.lastSource);
+  });
+}
+
+/* Manual retry: re-run the current file through OCR.space regardless of score. */
+$('retryOcrSpaceBtn').addEventListener('click', () => {
+  if (!settings.apiKey) { toast('Add an OCR.space key in Settings first.', 'warn'); return; }
+  if (!okToDiscard()) return;
+  runJob(async () => {
+    setProg('Reading again with OCR.space', 30);
+    return { engine: 'ocrspace', viaFallback: false, ...await ocrSpace(state.lastSource) };
+  });
+});
+
+/* ---------- Upload wiring (drag & drop + picker) ---------- */
+for (const id of ['dropZone', 'newBillBtn']) $(id).addEventListener('click', () => $('fileInput').click());
+// The whole page takes a dropped file; otherwise the browser would open it and lose all edits.
+const dragging = (on) => document.body.classList.toggle('dragging', on);
+document.addEventListener('dragover', (e) => { e.preventDefault(); dragging(!pipelineAbort && e.dataTransfer.types.includes('Files')); });
+document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) dragging(false); });
+document.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dragging(false);
+  const f = e.dataTransfer.files[0];
+  if (f && !pipelineAbort) handleFile(f);
+});
+$('fileInput').addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (f) handleFile(f);
+  e.target.value = ''; // allow re-selecting the same file
+});
+
+/* ══════════════════ TABLE / SUMMARY EDITING (live audit) ══════════════════ */
+
+$('itemsBody').addEventListener('input', (e) => {
+  const input = e.target;
+  const tr = input.closest('tr[data-row]');
+  if (!tr || !input.dataset.f) return;
+  const i = +tr.dataset.row;
+  if (!state.items[i]) return;
+  state.items[i][input.dataset.f] = input.value;
+  dirty = true;
+  renderAudit();                                  // real-time recompute, no re-render → keeps focus
+});
+$('itemsBody').addEventListener('click', (e) => {
+  const del = e.target.closest('[data-del]');
+  if (!del) return;
+  dirty = true;
+  const i = +del.closest('tr').dataset.row;
+  state.items.splice(i, 1);
+  renderItems();
+  const buttons = $('itemsBody').querySelectorAll('[data-del]');
+  (buttons[Math.min(i, buttons.length - 1)] || $('addItemBtn')).focus();   // keep the keyboard position
+});
+$('addItemBtn').addEventListener('click', () => addLine());
+$('manualBtn').addEventListener('click', () => { resetData(); state.fileName = 'typed-bill'; showBill(true); addLine(); });
+function addLine() {
+  dirty = true;
+  state.items.push({ desc: '', qty: '1', unit: '', total: '' });
+  renderItems();
+  const rows = $('itemsBody').querySelectorAll('tr[data-row]');
+  const last = rows[rows.length - 1];
+  last.querySelector('[data-f="desc"]').focus();
+}
+
+$('summaryCard').addEventListener('input', (e) => {
+  const f = e.target.dataset && e.target.dataset.f;
+  if (!f) return;
+  state.summary[f] = e.target.value;
+  dirty = true;
+  renderAudit();
+});
+
+$('toleranceInput').addEventListener('input', (e) => {
+  let v = parseFloat(e.target.value);
+  if (!isFinite(v) || v < 0) v = 0;
+  if (v > 5) v = 5;
+  state.tolerance = v;
+  renderAudit();
+});
+$('currencySelect').addEventListener('change', (e) => {
+  state.currency = e.target.value;
+  renderAudit();
+});
+
+/* ══════════════════ SAMPLE RECEIPT ══════════════════
+   Demo data with ONE intentional math error:
+   "FREE-RANGE EGGS 2 × 4.25" is printed as 9.50, but 2 × 4.25 = 8.50.
+════════════════════════════════════════════════════ */
+const SAMPLE_TEXT = [
+  '            SUNRISE MARKET',
+  '     42 Orchard Lane, Springfield',
+  '         Tel: (555) 210-4455',
+  '  --------------------------------',
+  '  2026-12-29  09:41        REG 03',
+  '  RECEIPT #A-102938',
+  '  --------------------------------',
+  '  ORGANIC BANANAS     2 x 1.50     3.00',
+  '  WHOLE MILK 1L       1 x 2.99     2.99',
+  '  WHEAT BREAD         1 x 2.49     2.49',
+  '  COFFEE BEANS 500G   1 x 8.99     8.99',
+  '  FREE-RANGE EGGS     2 x 4.25     9.50',
+  '  --------------------------------',
+  '  SUBTOTAL                        26.97',
+  '  TAX (8.5%)                      2.29',
+  '  --------------------------------',
+  '  TOTAL                           29.26',
+  '  CASH                            30.00',
+  '  CHANGE                          0.74',
+  '  ================================',
+  '     THANK YOU - PLEASE COME AGAIN',
+].join('\n');
+
+$('demoReceipt').innerHTML = esc(SAMPLE_TEXT)
+  .replace(/^(.*EGGS.*?)(9\.50)$/m, '$1<span class="circled">$2</span>\n                         <span class="fix">should be 8.50</span>');
+
+$('sampleBtn').addEventListener('click', () => {
+  resetData();
+  state.fileName = 'sample-receipt (demo)';
+  $('previewName').textContent = $('previewName').title = 'Sample bill';
+  $('previewMeta').textContent = 'Made up, with one mistake on purpose';
+  $('previewContent').innerHTML = '<div class="paper"><pre>' + esc(SAMPLE_TEXT) + '</pre></div>';
+  applyParsed(SAMPLE_TEXT);   // dogfood the real parser
+  showBill(true);
+});
+
+/* ══════════════════ START OVER ══════════════════ */
+$('clearBtn').addEventListener('click', () => {
+  if (!okToDiscard()) return;
+  resetData();
+  state.fileName = '';
+  showBill(false);
+});
+
+/* ══════════════════ RAW TEXT COPY ══════════════════ */
+$('copyRawBtn').addEventListener('click', async () => {
+  const txt = state.rawText;
+  if (!txt) { toast('Nothing to copy yet.', 'info'); return; }
+  try {
+    await navigator.clipboard.writeText(txt);
+    toast('Text copied.', 'success');
+  } catch (e) {
+    // Clipboard API can be blocked — fall back to a temporary textarea.
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('Text copied.', 'success'); }
+    catch (e2) { toast('Copying was blocked. Select the text and copy it yourself.', 'error'); }
+    ta.remove();
+  }
+});
+
+/* ══════════════════ EXPORTS (CSV / JSON) ══════════════════ */
+
+function download(name, mime, content) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function exportBaseName() {
+  const base = (state.fileName || 'receipt').replace(/\.[a-z0-9]+$/i, '').replace(/[^\w\-]+/g, '_');
+  return 'audit_' + (base || 'receipt') + '_' + new Date().toISOString().slice(0, 10);
+}
+
+/** Shared by both buttons: build the export, or say there is nothing to export. */
+function exportBill(ext, mime, toText) {
+  if (!state.items.length && Object.values(state.summary).every((v) => v === '')) {
+    toast('Nothing to save yet. Add a line first.', 'info');
+    return;
+  }
+  download(exportBaseName() + '.' + ext, mime, toText(buildExport(state)));
+  toast(ext.toUpperCase() + ' saved.', 'success');
+}
+$('exportCsvBtn').addEventListener('click', () =>
+  exportBill('csv', 'text/csv;charset=utf-8', (out) => '\ufeff' + buildCsv(out)));   // BOM so Excel reads UTF-8
+$('exportJsonBtn').addEventListener('click', () =>
+  exportBill('json', 'application/json', (out) => JSON.stringify(out, null, 2)));
+
+/* ---------- Initial paint ---------- */
+renderAll();
+applyZoom();
+</script>
+</body>
+</html>
