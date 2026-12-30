@@ -2,6 +2,8 @@
 
 Bill Hawk reads a bill or receipt in your browser and checks that its arithmetic adds up.
 
+![Bill Hawk checking its sample bill: a red banner says the bill doesn't add up, and the wrong amount for eggs, 9.50, is circled with "should be $8.50" below it](docs/screenshot.png)
+
 Drop in a PNG, JPG, WEBP or PDF. The app extracts the line items and totals, then checks that:
 
 - quantity × unit price = line total
@@ -28,6 +30,33 @@ The app comes with OCR.space's shared test key, which is heavily rate-limited. Y
 - Only the first 8 pages of a PDF are read.
 - Handwriting mostly can't be read on your device. In a test with eight small bill photos, only the typed one was read; the seven handwritten ones were not. Type those in by hand.
 - It has been tested in Chrome, but not in Firefox or Safari.
+
+## Architecture
+
+Bill Hawk has no server of its own. Everything below runs in the browser except OCR.space.
+
+```mermaid
+flowchart TD
+    image["Image"] --> canvas["Page images"]
+    pdf["PDF"] -->|"PDF.js"| canvas
+    canvas --> local["Tesseract.js<br/>reads on your device"]
+    local --> good{"Good enough?"}
+    good -->|"yes"| parse["Parser<br/>text to items and totals"]
+    good -->|"no"| ask{"OK to upload?"}
+    ask -->|"no: keep the first reading"| parse
+    ask -->|"yes"| cloud(["OCR.space<br/>online service"])
+    canvas -.->|"Upload and read again button"| cloud
+    cloud --> parse
+    parse --> bill["Bill<br/>items and totals"]
+    typed["Typed or corrected by hand"] --> bill
+    bill --> audit["Audit<br/>checks the arithmetic in cents"]
+    audit --> verdict["Verdict and circled mistakes"]
+    audit --> files["CSV or JSON file"]
+```
+
+**Add lines from part of the bill** sends just the marked area through the same steps and adds what it finds to the bill.
+
+The parsing, audit and export logic is in the `<script data-logic>` block of `index.html`, which `test.mjs` tests. The second script block handles the page, the OCR engines and settings.
 
 ## Development
 
